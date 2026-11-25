@@ -49,9 +49,9 @@
 .edit-modal-head h3{margin:0;font-size:17px;color:var(--navy)}
 .edit-close-btn{background:#f1f5f9;border:0;width:32px;height:32px;border-radius:10px;font-size:16px;font-weight:900;color:#475569;cursor:pointer;display:grid;place-items:center;transition:.15s}
 .edit-close-btn:hover{background:#e2e8f0;color:#0f172a}
-.edit-preview-bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:linear-gradient(145deg,#172554,#263b80);color:#fff;border-radius:14px;padding:12px 14px;margin-top:14px}
+.edit-preview-bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;background:linear-gradient(145deg,#172554,#263b80);color:#fff;border-radius:14px;padding:12px 14px;margin-top:14px}
 .edit-preview-item small{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:#cbd5ed;font-weight:800}
-.edit-preview-item strong{display:block;font-size:15px;font-weight:900;margin-top:2px}
+.edit-preview-item strong{display:block;font-size:14px;font-weight:900;margin-top:2px}
 .edit-preview-item.profit strong{color:#8ff0b4}
 .edit-preview-item.loss strong{color:#fca5a5}
 .hist-row-actions{display:inline-flex;align-items:center;justify-content:flex-end;gap:6px}
@@ -298,7 +298,7 @@ body.gc-locked-viewport .gc-login-box{margin:auto}
 .gc-msg.sticker-msg.is-admin .gc-msg-head{background:linear-gradient(135deg,#fffef5 0%,#fff8d6 100%);border-color:#e6c200}
 .gc-sticker-img{width:116px;height:116px;object-fit:contain;display:block;filter:drop-shadow(0 4px 10px rgba(15,23,42,.18))}
 
-@media(max-width:760px){.brand{align-items:flex-start;flex-direction:column}.marketplaces{width:100%}.s8,.s6,.s4,.s3{grid-column:span 12}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.history-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.platform-compare{grid-template-columns:1fr}.card{padding:16px}.date-filter-bar{align-items:stretch}.date-filter-inputs{width:100%}.date-filter-field{flex:1;min-width:130px}}@media(max-width:430px){.wrap{padding-left:12px;padding-right:12px}.top{padding:16px 14px 20px}.brand-left{gap:12px}.brand-emblem{width:54px;height:54px;border-radius:15px}.market-logo{flex:1;justify-content:center;padding:8px 7px;font-size:11px}.market-logo svg,.market-logo img{width:30px;height:30px}.tab{padding:8px 11px;gap:8px}.nav-icon{width:30px;height:30px;font-size:15px}.tab b{font-size:12px}.tab small{font-size:9px}.fields{grid-template-columns:1fr}.field.full{grid-column:auto}.kpi strong{font-size:18px}.developer-top{display:block;margin:2px 0 0}body.gc-locked-viewport .wrap{padding:6px 6px 8px}body.gc-locked-viewport #general-chat > .card{padding:8px 9px}.edit-preview-bar{grid-template-columns:1fr}}
+@media(max-width:760px){.brand{align-items:flex-start;flex-direction:column}.marketplaces{width:100%}.s8,.s6,.s4,.s3{grid-column:span 12}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.history-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.platform-compare{grid-template-columns:1fr}.card{padding:16px}.date-filter-bar{align-items:stretch}.date-filter-inputs{width:100%}.date-filter-field{flex:1;min-width:130px}.edit-preview-bar{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:430px){.wrap{padding-left:12px;padding-right:12px}.top{padding:16px 14px 20px}.brand-left{gap:12px}.brand-emblem{width:54px;height:54px;border-radius:15px}.market-logo{flex:1;justify-content:center;padding:8px 7px;font-size:11px}.market-logo svg,.market-logo img{width:30px;height:30px}.tab{padding:8px 11px;gap:8px}.nav-icon{width:30px;height:30px;font-size:15px}.tab b{font-size:12px}.tab small{font-size:9px}.fields{grid-template-columns:1fr}.field.full{grid-column:auto}.kpi strong{font-size:18px}.developer-top{display:block;margin:2px 0 0}body.gc-locked-viewport .wrap{padding:6px 6px 8px}body.gc-locked-viewport #general-chat > .card{padding:8px 9px}.edit-preview-bar{grid-template-columns:1fr}}
 </style>
 <script>
 // Geração dinâmica do Ícone Oficial (Caminhão + Entregador + Envios PRO) e Manifesto PWA para instalação no celular
@@ -592,8 +592,10 @@ body.gc-locked-viewport .gc-login-box{margin:auto}
 <label class="toggle"><input id="includeExtras" type="checkbox"> Adicionar custos extras (pedágio, estacionamento e outras despesas)</label>
 <div class="extra-panel hidden" id="extrasPanel"><div class="fields"><div class="field"><label for="tolls">Pedágios (R$)</label><input id="tolls" type="number" min="0" step=".01" value="0"></div><div class="field"><label for="parking">Estacionamento (R$)</label><input id="parking" type="number" min="0" step=".01" value="0"></div><div class="field full"><label for="other">Outras despesas (R$)</label><input id="other" type="number" min="0" step=".01" value="0"></div></div></div>
 <label class="toggle"><input id="includeGross" type="checkbox" checked> Considerar pagamento bruto da rota</label><div class="field" id="grossWrap"><label for="gross">Pagamento bruto oferecido (R$)</label><input id="gross" type="number" min="0" step=".01" placeholder="Valor oferecido pelo mercado livre"></div>
+<label class="toggle"><input id="includeHours" type="checkbox"> Incluir Hora</label>
+<div class="field hidden" id="hoursWrap"><label for="hours">Duração da rota (horas)</label><input id="hours" type="number" min="0" step=".1" placeholder="Ex.: 4.5 (4h30min)"></div>
 <div class="actions"><button class="btn" id="saveRoute">Registrar rota realizada</button><button class="btn light" id="clearCalc">Limpar campos</button></div><p class="hint" style="margin-top:10px">Para uma simulação, basta preencher os campos. O botão de registro salva a operação no histórico como rota realizada na plataforma selecionada.</p></div>
-<div class="card s4 result-card"><div class="resulthead"><h3 style="margin:0">Resultado da análise</h3><span class="tag green">Ao vivo</span></div><div class="kpis" style="grid-template-columns:1fr 1fr"><div class="kpi"><small>Consumo médio</small><strong id="rConsumption">—</strong></div><div class="kpi"><small>Combustível</small><strong id="rFuel">R$ 0,00</strong></div><div class="kpi"><small>Manutenção</small><strong id="rMaint">R$ 0,00</strong></div><div class="kpi"><small>Custos extras</small><strong id="rOther">R$ 0,00</strong></div><div class="kpi"><small>Custo total</small><strong id="rCost">R$ 0,00</strong></div><div class="kpi"><small>Custo por km</small><strong id="rPerKm">—</strong></div><div class="kpi green" id="profitCard"><small id="profitLabel">Lucro líquido</small><strong id="rProfit">R$ 0,00</strong></div><div class="kpi"><small>Receita por km</small><strong id="rRevenueKm">—</strong></div><div class="kpi"><small>Margem líquida</small><strong id="rMargin">—</strong></div></div></div>
+<div class="card s4 result-card"><div class="resulthead"><h3 style="margin:0">Resultado da análise</h3><span class="tag green">Ao vivo</span></div><div class="kpis" style="grid-template-columns:1fr 1fr"><div class="kpi"><small>Consumo médio</small><strong id="rConsumption">—</strong></div><div class="kpi"><small>Combustível</small><strong id="rFuel">R$ 0,00</strong></div><div class="kpi"><small>Manutenção</small><strong id="rMaint">R$ 0,00</strong></div><div class="kpi"><small>Custos extras</small><strong id="rOther">R$ 0,00</strong></div><div class="kpi"><small>Custo total</small><strong id="rCost">R$ 0,00</strong></div><div class="kpi"><small>Custo por km</small><strong id="rPerKm">—</strong></div><div class="kpi green" id="profitCard"><small id="profitLabel">Lucro líquido</small><strong id="rProfit">R$ 0,00</strong></div><div class="kpi"><small>Receita por km</small><strong id="rRevenueKm">—</strong></div><div class="kpi"><small>Margem líquida</small><strong id="rMargin">—</strong></div><div class="kpi hidden" id="hourlyCard"><small>Valor por hora</small><strong id="rHourly">—</strong></div></div></div>
 <div class="card s12"><div class="resulthead"><div><h3 style="margin:0">Meta diária de lucro</h3><p class="sub" style="margin:4px 0 0">Acompanhe o resultado das rotas registradas hoje.</p></div><span class="tag" id="goalText">Meta: R$ 80,00</span></div><div class="progress"><i id="goalBar"></i></div><p class="hint" id="goalStatus" style="margin-bottom:0">Registre uma rota para acompanhar sua meta.</p></div>
 <div class="card s12 notice">Importante: a taxa de manutenção por km é uma reserva estimada configurável por você. Combustível = litros × preço por litro; manutenção = quilômetros × reserva por km. Use a quilometragem total, incluindo saída de casa, deslocamento até a agência, entregas e retorno.</div></div></section>
 
@@ -693,9 +695,16 @@ body.gc-locked-viewport .gc-login-box{margin:auto}
     <input type="number" id="editRouteGross" min="0" step="0.01" placeholder="Valor bruto recebido">
    </div>
 
+   <label class="toggle"><input type="checkbox" id="editIncludeHours"> Incluir Hora</label>
+   <div class="field hidden" id="editHoursWrap">
+    <label for="editRouteHours">Duração da rota (horas) <span id="editHourlyPreviewTag" style="color:var(--green);font-weight:900;margin-left:6px"></span></label>
+    <input type="number" id="editRouteHours" min="0" step="0.1" placeholder="Ex.: 4.5 (4h30min)">
+   </div>
+
    <div class="edit-preview-bar">
-    <div class="edit-preview-item"><small>Combustível + Manut.</small><strong id="editPrevFuelMaint">R$ 0,00</strong></div>
-    <div class="edit-preview-item"><small>Custo Total</small><strong id="editPrevTotalCost">R$ 0,00</strong></div>
+    <div class="edit-preview-item"><small>Combustível</small><strong id="editPrevFuel">R$ 0,00</strong></div>
+    <div class="edit-preview-item"><small>Manutenção</small><strong id="editPrevMaint">R$ 0,00</strong></div>
+    <div class="edit-preview-item"><small>Custos Totais</small><strong id="editPrevTotalCost">R$ 0,00</strong></div>
     <div class="edit-preview-item profit" id="editPrevProfitBox"><small>Lucro Líquido</small><strong id="editPrevProfit">R$ 0,00</strong></div>
    </div>
 
@@ -1249,19 +1258,26 @@ function costData(){
  const fuelCost=liters*fuel,maint=km*settings.maintenance;
  const hasExtras=$('includeExtras').checked,other=hasExtras?num('tolls')+num('parking')+num('other'):0;
  const cost=fuelCost+maint+other,hasGross=$('includeGross').checked,gross=hasGross?num('gross'):null,profit=hasGross?gross-cost:null;
- return {platform:selectedPlatform,km,liters,fuel,fuelCost,maint,other,cost,hasExtras,hasGross,gross,profit,consumption:liters>0?km/liters:null,perKm:km>0?cost/km:null,revenueKm:km>0&&hasGross?gross/km:null,margin:hasGross&&gross>0?profit/gross*100:null,autoConsumption:auto,consumptionRate:auto?standard:(liters>0?km/liters:null),vehicleName:auto?(settings.vehicleName||''):'',tolls:hasExtras?num('tolls'):0,parking:hasExtras?num('parking'):0,otherExpense:hasExtras?num('other'):0};
+ const hasHours=$('includeHours').checked,hours=hasHours?num('hours'):null;
+ const hourlyRate=hasHours&&hours>0?(hasGross?profit/hours:null):null;
+ return {platform:selectedPlatform,km,liters,fuel,fuelCost,maint,other,cost,hasExtras,hasGross,gross,profit,hasHours,hours,hourlyRate,consumption:liters>0?km/liters:null,perKm:km>0?cost/km:null,revenueKm:km>0&&hasGross?gross/km:null,margin:hasGross&&gross>0?profit/gross*100:null,autoConsumption:auto,consumptionRate:auto?standard:(liters>0?km/liters:null),vehicleName:auto?(settings.vehicleName||''):'',tolls:hasExtras?num('tolls'):0,parking:hasExtras?num('parking'):0,otherExpense:hasExtras?num('other'):0};
 }
 
 function renderCalc(){
  const auto=$('useDefaultConsumption').checked;
+ const hasHours=$('includeHours').checked;
  const vName=(settings.vehicleName||'').trim();
  $('grossWrap').style.display=$('includeGross').checked?'flex':'none';
+ $('hoursWrap').classList.toggle('hidden',!hasHours);
  $('extrasPanel').classList.toggle('hidden',!$('includeExtras').checked);
  $('liters').disabled=auto;
  $('liters').placeholder=auto?(vName?`Consumo do ${vName}`:'Calculado automaticamente'):'quantidade de Litros abastecidos';
  $('consumptionStatus').textContent=auto?`Ativado: ${Number(settings.defaultConsumption).toLocaleString('pt-BR')} km/L${vName?' ('+vName+')':''}`:'Modo manual: informe os litros consumidos.';
  $('autoLitersNote').classList.toggle('hidden',!auto);
- const d=costData();$('rConsumption').textContent=d.consumption!==null?d.consumption.toFixed(2).replace('.',',')+' km/L':'—';$('rFuel').textContent=money(d.fuelCost);$('rMaint').textContent=money(d.maint);$('rOther').textContent=money(d.other);$('rCost').textContent=money(d.cost);$('rPerKm').textContent=d.perKm!==null?money(d.perKm)+'/km':'—';$('profitLabel').textContent=d.hasGross?'Lucro líquido':'Pagamento desativado';$('rProfit').textContent=d.hasGross?money(d.profit):'—';$('profitCard').className='kpi '+(d.hasGross?(d.profit>=0?'green':'red'):'');$('rRevenueKm').textContent=d.revenueKm!==null?money(d.revenueKm)+'/km':'—';$('rMargin').textContent=d.margin!==null?d.margin.toFixed(1).replace('.',',')+'%':'—';updateGoal()
+ const d=costData();$('rConsumption').textContent=d.consumption!==null?d.consumption.toFixed(2).replace('.',',')+' km/L':'—';$('rFuel').textContent=money(d.fuelCost);$('rMaint').textContent=money(d.maint);$('rOther').textContent=money(d.other);$('rCost').textContent=money(d.cost);$('rPerKm').textContent=d.perKm!==null?money(d.perKm)+'/km':'—';$('profitLabel').textContent=d.hasGross?'Lucro líquido':'Pagamento desativado';$('rProfit').textContent=d.hasGross?money(d.profit):'—';$('profitCard').className='kpi '+(d.hasGross?(d.profit>=0?'green':'red'):'');$('rRevenueKm').textContent=d.revenueKm!==null?money(d.revenueKm)+'/km':'—';$('rMargin').textContent=d.margin!==null?d.margin.toFixed(1).replace('.',',')+'%':'—';
+ $('hourlyCard').classList.toggle('hidden',!hasHours);
+ $('rHourly').textContent=d.hourlyRate!==null?money(d.hourlyRate)+'/h':'—';
+ updateGoal()
 }
 
 function updateGoal(){const day=routes.filter(r=>r.date===today()&&r.hasGross).reduce((s,r)=>s+Number(r.profit||0),0),goal=Number(settings.dailyGoal)||0,pct=goal>0?Math.max(0,Math.min(100,day/goal*100)):0;$('goalText').textContent='Meta: '+money(goal);$('goalBar').style.width=pct+'%';$('goalStatus').textContent=money(day)+' de lucro hoje · '+(goal>0?money(Math.max(0,goal-day))+' restantes para a meta':'defina uma meta maior que zero')}
@@ -1356,6 +1372,9 @@ function getEditModalCalculatedData(){
  const hasGross=$('editIncludeGross').checked;
  const gross=hasGross?Math.max(0,Number($('editRouteGross').value)||0):null;
  const profit=hasGross?gross-cost:null;
+ const hasHours=$('editIncludeHours').checked;
+ const hours=hasHours?Math.max(0,Number($('editRouteHours').value)||0):null;
+ const hourlyRate=hasHours&&hours>0?(hasGross?profit/hours:null):null;
  return {
   date:$('editRouteDate').value||today(),
   platform:$('editRoutePlatform').value||'Mercado Livre',
@@ -1374,6 +1393,9 @@ function getEditModalCalculatedData(){
   hasGross,
   gross,
   profit,
+  hasHours,
+  hours,
+  hourlyRate,
   autoConsumption:auto,
   consumptionRate:auto?rate:(liters>0?km/liters:null),
   vehicleName:auto?editActiveVehicleName:'',
@@ -1386,6 +1408,7 @@ function getEditModalCalculatedData(){
 
 function updateEditRoutePreview(){
  const auto=$('editUseDefaultConsumption').checked;
+ const hasHours=$('editIncludeHours').checked;
  const litersInput=$('editRouteLiters');
  const noteEl=$('editConsumptionNote');
  const toggleLabel=$('editConsumptionToggleLabel');
@@ -1398,6 +1421,7 @@ function updateEditRoutePreview(){
 
  $('editExtrasPanel').classList.toggle('hidden',!$('editIncludeExtras').checked);
  $('editGrossWrap').style.display=$('editIncludeGross').checked?'flex':'none';
+ $('editHoursWrap').classList.toggle('hidden',!hasHours);
 
  const d=getEditModalCalculatedData();
  if(auto){
@@ -1414,7 +1438,13 @@ function updateEditRoutePreview(){
   }
  }
 
- $('editPrevFuelMaint').textContent=money(d.fuelCost+d.maint);
+ const hourlyTag=$('editHourlyPreviewTag');
+ if(hourlyTag){
+  hourlyTag.textContent=(hasHours&&d.hourlyRate!==null)?`• Valor/hora: ${money(d.hourlyRate)}/h`:'';
+ }
+
+ $('editPrevFuel').textContent=money(d.fuelCost);
+ $('editPrevMaint').textContent=money(d.maint);
  $('editPrevTotalCost').textContent=money(d.cost);
  const profitBox=$('editPrevProfitBox');
  if(d.hasGross){
@@ -1469,6 +1499,10 @@ function openEditRouteModal(route){
  $('editIncludeGross').checked=Boolean(route.hasGross);
  $('editRouteGross').value=route.hasGross&&route.gross!==null?Number(route.gross):'';
 
+ const hasHours=Boolean(route.hasHours)&&Number(route.hours||0)>0;
+ $('editIncludeHours').checked=hasHours;
+ $('editRouteHours').value=hasHours?Number(route.hours):'';
+
  updateEditRoutePreview();
  editRouteModal.classList.remove('hidden');
 }
@@ -1477,7 +1511,7 @@ function closeEditRouteModal(){
  editRouteModal.classList.add('hidden');
 }
 
-['editRouteKm','editRouteLiters','editRouteFuel','editRouteMaintRate','editRouteTolls','editRouteParking','editRouteOther','editRouteGross'].forEach(id=>{
+['editRouteKm','editRouteLiters','editRouteFuel','editRouteMaintRate','editRouteTolls','editRouteParking','editRouteOther','editRouteGross','editRouteHours'].forEach(id=>{
  const el=$(id);
  if(el)el.addEventListener('input',updateEditRoutePreview);
 });
@@ -1488,7 +1522,7 @@ $('editRouteLiters').addEventListener('blur',()=>{
   updateEditRoutePreview();
  }
 });
-['editUseDefaultConsumption','editIncludeExtras','editIncludeGross'].forEach(id=>{
+['editUseDefaultConsumption','editIncludeExtras','editIncludeGross','editIncludeHours'].forEach(id=>{
  const el=$(id);
  if(el)el.addEventListener('change',updateEditRoutePreview);
 });
@@ -1525,6 +1559,10 @@ editRouteForm.addEventListener('submit',e=>{
  }
  if(d.hasGross&&d.gross<=0){
   showToast('Pagamento Bruto Pendente','Informe o pagamento bruto ou desative a opção correspondente.',d.platform);
+  return;
+ }
+ if(d.hasHours&&(!d.hours||d.hours<=0)){
+  showToast('Hora Não Informada','Informe a duração em horas ou desative a opção "Incluir Hora".',d.platform);
   return;
  }
 
@@ -1640,12 +1678,12 @@ function activateTab(pageId,save=true){
 }
 
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>activateTab(b.dataset.page,true)));
-['km','liters','fuel','tolls','parking','other','gross'].forEach(id=>$(id).addEventListener('input',renderCalc));
-['includeGross','includeExtras','useDefaultConsumption'].forEach(id=>$(id).addEventListener('change',renderCalc));
+['km','liters','fuel','tolls','parking','other','gross','hours'].forEach(id=>$(id).addEventListener('input',renderCalc));
+['includeGross','includeExtras','useDefaultConsumption','includeHours'].forEach(id=>$(id).addEventListener('change',renderCalc));
 $('fuel').value=settings.fuel;
 
-$('saveRoute').onclick=()=>{const d=costData();if(d.km<=0){showToast('Dado Obrigatório Ausente','Informe a quilometragem total percorrida na operação.',selectedPlatform);return}if(d.liters<=0){showToast('Consumo Não Informado',d.autoConsumption?'Configure um consumo médio válido para o cálculo automático.':'Informe o volume de combustível consumido em litros.',selectedPlatform);return}if(d.fuel<=0){showToast('Cotação Pendente','Informe o valor unitário atual do combustível por litro.',selectedPlatform);return}if(d.hasGross&&d.gross<=0){showToast('Faturamento Pendente','Informe o repasse bruto oferecido ou desative a opção correspondente.',selectedPlatform);return}const route={...d,id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),date:today(),createdAt:Date.now(),maintenanceRate:settings.maintenance};routes.push(route);persist();renderAll();showToast(`Operação ${selectedPlatform} Consolidada`,`Rota registrada com sucesso no livro-caixa e nos indicadores de desempenho.`,selectedPlatform)};
-$('clearCalc').onclick=()=>{['km','liters','gross'].forEach(id=>$(id).value='');['tolls','parking','other'].forEach(id=>$(id).value='0');$('fuel').value=settings.fuel;$('includeGross').checked=true;$('includeExtras').checked=false;$('useDefaultConsumption').checked=false;renderCalc()};
+$('saveRoute').onclick=()=>{const d=costData();if(d.km<=0){showToast('Dado Obrigatório Ausente','Informe a quilometragem total percorrida na operação.',selectedPlatform);return}if(d.liters<=0){showToast('Consumo Não Informado',d.autoConsumption?'Configure um consumo médio válido para o cálculo automático.':'Informe o volume de combustível consumido em litros.',selectedPlatform);return}if(d.fuel<=0){showToast('Cotação Pendente','Informe o valor unitário atual do combustível por litro.',selectedPlatform);return}if(d.hasGross&&d.gross<=0){showToast('Faturamento Pendente','Informe o repasse bruto oferecido ou desative a opção correspondente.',selectedPlatform);return}if(d.hasHours&&(!d.hours||d.hours<=0)){showToast('Hora Não Informada','Informe a duração em horas ou desative a opção "Incluir Hora".',selectedPlatform);return}const route={...d,id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),date:today(),createdAt:Date.now(),maintenanceRate:settings.maintenance};routes.push(route);persist();renderAll();showToast(`Operação ${selectedPlatform} Consolidada`,`Rota registrada com sucesso no livro-caixa e nos indicadores de desempenho.`,selectedPlatform)};
+$('clearCalc').onclick=()=>{['km','liters','gross','hours'].forEach(id=>$(id).value='');['tolls','parking','other'].forEach(id=>$(id).value='0');$('fuel').value=settings.fuel;$('includeGross').checked=true;$('includeExtras').checked=false;$('useDefaultConsumption').checked=false;$('includeHours').checked=false;renderCalc()};
 $('saveSettings').onclick=()=>{const consumption=Number($('defaultConsumption').value);if(!Number.isFinite(consumption)||consumption<=0){showToast('Parâmetro Inválido','Defina um consumo médio padrão superior a zero.','both');return}settings={...settings,maintenance:num('maintenance'),fuel:num('defaultFuel'),dailyGoal:num('dailyGoal'),defaultConsumption:consumption};persist();$('fuel').value=settings.fuel;renderAll();showToast('Parâmetros Técnicos Atualizados','As novas diretrizes operacionais do veículo já estão em vigor.','both');};
 
 // ================= BUSCA INTELIGENTE COM AUTOCOMPLETE + PESQUISA ONLINE DE VEÍCULOS =================
@@ -1818,7 +1856,7 @@ $('backupBtn').onclick=()=>{
  showToast('Cópia de Segurança Gerada',`Arquivo JSON consolidado contendo ${routes.length} operação(ões) Mercado Livre & Shopee.`,'both');
 };
 
-$('restoreFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!Array.isArray(data.routes)||!data.settings||typeof data.settings!=='object')throw Error('Formato inválido');const incomingSettings={...DEFAULT_SETTINGS,...data.settings};if(!(Number(incomingSettings.defaultConsumption)>0))incomingSettings.defaultConsumption=DEFAULT_SETTINGS.defaultConsumption;const incomingRoutes=data.routes.map((r,i)=>{if(!r||!Number.isFinite(Number(r.km))||!Number.isFinite(Number(r.cost)))throw Error('Rota inválida');return {...r,id:String(r.id||`restored-${Date.now()}-${i}`),platform:r.platform||'Mercado Livre',date:String(r.date||today()),km:Number(r.km),liters:Number(r.liters||0),fuel:Number(r.fuel||0),fuelCost:Number(r.fuelCost||0),maint:Number(r.maint||0),tolls:Number(r.tolls||0),parking:Number(r.parking||0),other:Number(r.other||0),otherExpense:Number(r.otherExpense??r.other??0),cost:Number(r.cost),hasGross:Boolean(r.hasGross),gross:r.hasGross?Number(r.gross||0):null,profit:r.hasGross?Number(r.profit||0):null,createdAt:Number(r.createdAt||Date.now())}});routes=incomingRoutes;settings=incomingSettings;persist();renderAll();showToast('Base de Dados Restaurada',`${routes.length} operação(ões) recuperada(s) com integridade para sua gestão.`,'both');}catch(err){showToast('Falha na Importação','O arquivo selecionado apresenta estrutura inválida ou corrompida.','both')}finally{e.target.value=''}};
+$('restoreFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!Array.isArray(data.routes)||!data.settings||typeof data.settings!=='object')throw Error('Formato inválido');const incomingSettings={...DEFAULT_SETTINGS,...data.settings};if(!(Number(incomingSettings.defaultConsumption)>0))incomingSettings.defaultConsumption=DEFAULT_SETTINGS.defaultConsumption;const incomingRoutes=data.routes.map((r,i)=>{if(!r||!Number.isFinite(Number(r.km))||!Number.isFinite(Number(r.cost)))throw Error('Rota inválida');const hasHours=Boolean(r.hasHours)&&Number(r.hours||0)>0;const hours=hasHours?Number(r.hours):null;const hasGross=Boolean(r.hasGross);const profit=hasGross?Number(r.profit||0):null;const hourlyRate=(hasHours&&hours>0&&hasGross)?profit/hours:null;return {...r,id:String(r.id||`restored-${Date.now()}-${i}`),platform:r.platform||'Mercado Livre',date:String(r.date||today()),km:Number(r.km),liters:Number(r.liters||0),fuel:Number(r.fuel||0),fuelCost:Number(r.fuelCost||0),maint:Number(r.maint||0),tolls:Number(r.tolls||0),parking:Number(r.parking||0),other:Number(r.other||0),otherExpense:Number(r.otherExpense??r.other??0),cost:Number(r.cost),hasGross,gross:hasGross?Number(r.gross||0):null,profit,hasHours,hours,hourlyRate,createdAt:Number(r.createdAt||Date.now())}});routes=incomingRoutes;settings=incomingSettings;persist();renderAll();showToast('Base de Dados Restaurada',`${routes.length} operação(ões) recuperada(s) com integridade para sua gestão.`,'both');}catch(err){showToast('Falha na Importação','O arquivo selecionado apresenta estrutura inválida ou corrompida.','both')}finally{e.target.value=''}};
 
 $('exportCsv').onclick=()=>{
  const exportList=getFilteredRoutes();
@@ -1828,14 +1866,18 @@ $('exportCsv').onclick=()=>{
  const fmtDate=d=>d&&d.includes('-')?d.split('-').reverse().join('/'):(d||'');
  const sorted=[...exportList].sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
 
- let totKm=0,totLiters=0,totGross=0,totFuel=0,totMaint=0,totTolls=0,totPark=0,totOther=0,totCost=0,totProfit=0;
+ let totKm=0,totLiters=0,totHours=0,totGross=0,totFuel=0,totMaint=0,totTolls=0,totPark=0,totOther=0,totCost=0,totProfit=0;
  const rowsHtml=sorted.map((r,idx)=>{
   const bg=idx%2===0?'#ffffff':'#f8fafc';
   const platColor=(r.platform==='Shopee')?'#d63818':'#172554';
   const platBg=(r.platform==='Shopee')?'#ffe8e3':'#fff59d';
   const otherVal=Number(r.otherExpense??r.other??0);
+  const hasH=Boolean(r.hasHours)&&Number(r.hours||0)>0;
+  const hVal=hasH?Number(r.hours):null;
+  const hRate=(hasH&&hVal>0&&r.hasGross)?Number(r.profit||0)/hVal:null;
   totKm+=Number(r.km||0);
   totLiters+=Number(r.liters||0);
+  if(hasH)totHours+=hVal;
   if(r.hasGross)totGross+=Number(r.gross||0);
   totFuel+=Number(r.fuelCost||0);
   totMaint+=Number(r.maint||0);
@@ -1850,6 +1892,7 @@ $('exportCsv').onclick=()=>{
    <td style="text-align:center">${fmtDate(r.date)}</td>
    <td style="text-align:center;font-weight:bold;color:${platColor};background:${platBg}">${r.platform||'Mercado Livre'}</td>
    <td style="text-align:right">${fmtUnit(r.km,'km',1)}</td>
+   <td style="text-align:right">${hasH?fmtUnit(hVal,'h',1):'—'}</td>
    <td style="text-align:right">${fmtUnit(r.liters,'L',2)}</td>
    <td style="text-align:right">${fmtBRL(r.fuel)}</td>
    <td style="text-align:right;font-weight:bold">${r.hasGross?fmtBRL(r.gross):'—'}</td>
@@ -1860,6 +1903,7 @@ $('exportCsv').onclick=()=>{
    <td style="text-align:right">${fmtBRL(otherVal)}</td>
    <td style="text-align:right;font-weight:bold;color:#1e293b">${fmtBRL(r.cost)}</td>
    <td style="text-align:right;font-weight:bold;color:${profitColor}">${r.hasGross?fmtBRL(r.profit):'—'}</td>
+   <td style="text-align:right">${hRate!==null?fmtBRL(hRate)+'/h':'—'}</td>
   </tr>`;
  }).join('');
 
@@ -1881,12 +1925,13 @@ $('exportCsv').onclick=()=>{
  </head>
  <body>
   <table>
-   <tr><td colspan="13" class="title">RELATÓRIO DE ROTAS — ENVIOS PRO</td></tr>
-   <tr><td colspan="13" class="subtitle">Exportado em ${new Date().toLocaleDateString('pt-BR')} • Total de rotas: ${sorted.length}${periodNote} • Desenvolvido por Abraão Gessé</td></tr>
+   <tr><td colspan="15" class="title">RELATÓRIO DE ROTAS — ENVIOS PRO</td></tr>
+   <tr><td colspan="15" class="subtitle">Exportado em ${new Date().toLocaleDateString('pt-BR')} • Total de rotas: ${sorted.length}${periodNote} • Desenvolvido por Abraão Gessé</td></tr>
    <tr>
     <th>Data</th>
     <th>Plataforma</th>
     <th>Distância</th>
+    <th>Horas</th>
     <th>Combustível (Qtd)</th>
     <th>Preço Gasolina</th>
     <th>Pagamento Bruto</th>
@@ -1897,11 +1942,13 @@ $('exportCsv').onclick=()=>{
     <th>Outras Despesas</th>
     <th>Custo Total</th>
     <th>Lucro Líquido</th>
+    <th>Valor / Hora</th>
    </tr>
    ${rowsHtml}
    <tr class="total-row">
     <td colspan="2" style="text-align:right">TOTAIS ACUMULADOS:</td>
     <td style="text-align:right">${fmtUnit(totKm,'km',1)}</td>
+    <td style="text-align:right">${totHours>0?fmtUnit(totHours,'h',1):'—'}</td>
     <td style="text-align:right">${fmtUnit(totLiters,'L',2)}</td>
     <td style="text-align:center">—</td>
     <td style="text-align:right">${fmtBRL(totGross)}</td>
@@ -1912,6 +1959,7 @@ $('exportCsv').onclick=()=>{
     <td style="text-align:right">${fmtBRL(totOther)}</td>
     <td style="text-align:right">${fmtBRL(totCost)}</td>
     <td style="text-align:right;background-color:#dcfce7;color:#13834a">${fmtBRL(totProfit)}</td>
+    <td style="text-align:right">${totHours>0?fmtBRL(totProfit/totHours)+'/h':'—'}</td>
    </tr>
   </table>
  </body></html>`;
@@ -1975,7 +2023,7 @@ REGRAS DE IDENTIDADE E COMPORTAMENTO:
 1. Sempre se identifique e se apresente como Abraão Gessé quando saudado ou perguntado quem você é. Mantenha um tom amigável, direto, parceiro de estrada e humanizado.
 2. Sua especialidade principal é ajudar motoristas e entregadores do Mercado Livre (Envios Extras) e da Shopee.
 3. Você domina o funcionamento completo deste app:
-   - Preenchimento: Seleção de plataforma (Mercado Livre ou Shopee) no topo, Quilometragem total (incluindo deslocamento até o hub/agência, rota e retorno para casa), litros consumidos (manual ou automático ativando o consumo padrão km/L), preço da gasolina, custos extras (pedágio, estacionamento, outros) e pagamento bruto oferecido.
+   - Preenchimento: Seleção de plataforma (Mercado Livre ou Shopee) no topo, Quilometragem total (incluindo deslocamento até o hub/agência, rota e retorno para casa), litros consumidos (manual ou automático ativando o consumo padrão km/L), preço da gasolina, custos extras (pedágio, estacionamento, outros), pagamento bruto oferecido e campo opcional "Incluir Hora" para calcular o ganho por hora.
    - Fórmula do Lucro Líquido: Lucro Líquido = Pagamento Bruto - Custo Total. Onde Custo Total = Custo de Combustível (Litros × Preço/L) + Reserva de Manutenção (KM × Taxa R$/km configurada, padrão R$ 0,45/km) + Custos Extras.
    - Configurações atuais do usuário neste aparelho: ${settings.vehicleName?'Veículo '+settings.vehicleName+', ':''}Manutenção R$ ${Number(settings.maintenance).toFixed(2)}/km, Gasolina padrão R$ ${Number(settings.fuel).toFixed(2)}/L, Consumo padrão ${settings.defaultConsumption} km/L, Meta diária R$ ${Number(settings.dailyGoal).toFixed(2)}.
 4. Quando o usuário perguntar sobre modelos de veículos (ex: Fiat Uno, Onix, HB20, Fiorino, Strada, BYD Dolphin, elétricos, motos, etc.), considere dados reais de uso urbano de entregas (para-e-arranca, ar ligado, carga) e faça a conta exata de quanto o veículo gasta para a quilometragem informada.
