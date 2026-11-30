@@ -119,6 +119,9 @@ body.gc-locked-viewport .gc-login-box{margin:auto}
 .history-summary-item.bonus{background:#fffbeb;border-color:#fde68a}
 .history-summary-item.bonus span{color:#92400e}
 .history-summary-item.bonus strong{color:#b45309}
+.history-summary-item.gross{background:#eef3ff;border-color:#d5e0fb}
+.history-summary-item.gross span{color:#1e3a8a}
+.history-summary-item.gross strong{color:var(--blue)}
 
 .platform-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}
 .plat-box{border-radius:16px;padding:16px;border:1.5px solid #e5e9f2;background:#fbfcfe}
@@ -628,9 +631,10 @@ body.gc-locked-viewport .gc-login-box{margin:auto}
  </div>
  <span class="date-filter-badge" id="histFilterBadge">Exibindo: Todo o faturamento</span>
 </div>
-<div style="overflow-x:auto"><table><thead><tr><th>Data</th><th>Plataforma</th><th>KM</th><th>Litros</th><th>Bruto</th><th>Combustível</th><th>Manutenção</th><th>Custos</th><th>Bônus</th><th>Líquido</th><th>Ações</th></tr></thead><tbody id="historyBody"></tbody></table></div>
+<div style="overflow-x:auto"><table><thead><tr><th>Data</th><th>Plataforma</th><th>KM</th><th>Litros</th><th>Bruto</th><th>Combustível</th><th>Manutenção</th><th>Custos</th><th>Bônus</th><th>Líquido</th><th>Líquido + Bônus</th><th>Ações</th></tr></thead><tbody id="historyBody"></tbody></table></div>
 <div class="empty" id="historyEmpty">Nenhuma rota registrada ainda.</div>
 <div class="history-summary-grid" id="historySummary">
+<div class="history-summary-item gross"><span>Faturamento Bruto</span><strong id="historyTotalGross">R$ 0,00</strong></div>
 <div class="history-summary-item"><span>Custo Total Manutenção</span><strong id="historyTotalMaint">R$ 0,00</strong></div>
 <div class="history-summary-item"><span>Custo Total Combustível</span><strong id="historyTotalFuel">R$ 0,00</strong></div>
 <div class="history-summary-item"><span>Custo Total (Manut. + Comb.)</span><strong id="historyTotalCombinedCost">R$ 0,00</strong></div>
@@ -1326,12 +1330,13 @@ function renderHistory(){
  emptyEl.style.display=filtered.length?'none':'block';
  $('historySummary').style.display=filtered.length?'grid':'none';
 
- let totalProfit=0, totalMaint=0, totalFuel=0, totalBonus=0;
+ let totalGross=0, totalProfit=0, totalMaint=0, totalFuel=0, totalBonus=0;
  [...filtered].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).forEach(r=>{
+  if(r.hasGross && r.gross!==null){ totalGross += Number(r.gross||0); }
   if(r.hasGross && r.profit!==null){ totalProfit += Number(r.profit||0); }
   totalMaint += Number(r.maint||0);
   totalFuel += Number(r.fuelCost||0);
-  const routeBonus=r.hasBonus?Number(r.bonus||0):Number(r.bonus||0);
+  const routeBonus=Number(r.bonus||0);
   totalBonus += routeBonus;
 
   const tr=document.createElement('tr');
@@ -1348,7 +1353,9 @@ function renderHistory(){
   tr.appendChild(tdPlat);
 
   const bonusDisplay=routeBonus>0?money(routeBonus):'—';
-  [Number(r.km||0).toFixed(1)+' km',Number(r.liters||0).toFixed(2)+' L',r.hasGross?money(r.gross):'—',money(r.fuelCost||0),money(r.maint||0),money(r.cost),bonusDisplay,r.hasGross?money(r.profit):'—'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});
+  const netDisplay=r.hasGross?money(r.profit):'—';
+  const netWithBonusDisplay=r.hasGross?money(Number(r.profit||0)+routeBonus):(routeBonus>0?money(routeBonus):'—');
+  [Number(r.km||0).toFixed(1)+' km',Number(r.liters||0).toFixed(2)+' L',r.hasGross?money(r.gross):'—',money(r.fuelCost||0),money(r.maint||0),money(r.cost),bonusDisplay,netDisplay,netWithBonusDisplay].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});
   const td=document.createElement('td');
   const actionsWrap=document.createElement('div');
   actionsWrap.className='hist-row-actions';
@@ -1378,6 +1385,7 @@ function renderHistory(){
   tr.appendChild(td);
   body.appendChild(tr);
  });
+ $('historyTotalGross').textContent=money(totalGross);
  $('historyTotalMaint').textContent=money(totalMaint);
  $('historyTotalFuel').textContent=money(totalFuel);
  $('historyTotalCombinedCost').textContent=money(totalMaint + totalFuel);
@@ -1901,6 +1909,7 @@ if(vehicleSearchInput&&vehicleDropdown){
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 
 $('backupBtn').onclick=()=>{
+ const totalGross=routes.filter(r=>r.hasGross).reduce((s,r)=>s+Number(r.gross||0),0);
  const totalMaint=routes.reduce((s,r)=>s+Number(r.maint||0),0);
  const totalFuel=routes.reduce((s,r)=>s+Number(r.fuelCost||0),0);
  const totalProfit=routes.filter(r=>r.hasGross).reduce((s,r)=>s+Number(r.profit||0),0);
@@ -1909,7 +1918,7 @@ $('backupBtn').onclick=()=>{
   app:'Envios Pro • Análise Financeira',
   exportedAt:new Date().toISOString(),
   totalRoutes:routes.length,
-  summary:{totalMaint,totalFuel,totalCost:totalMaint+totalFuel,totalProfit,totalBonus,totalProfitWithBonus:totalProfit+totalBonus},
+  summary:{totalGross,totalMaint,totalFuel,totalCost:totalMaint+totalFuel,totalProfit,totalBonus,totalProfitWithBonus:totalProfit+totalBonus},
   settings,
   routes:[...routes].sort((a,b)=>(a.createdAt||0)-(b.createdAt||0))
  };
@@ -1937,6 +1946,7 @@ $('exportCsv').onclick=()=>{
   const hasH=Boolean(r.hasHours)&&Number(r.hours||0)>0;
   const hVal=hasH?Number(r.hours):null;
   const hRate=(hasH&&hVal>0&&r.hasGross)?Number(r.profit||0)/hVal:null;
+  const rowNetWithBonus=r.hasGross?(Number(r.profit||0)+bonusVal):(bonusVal>0?bonusVal:null);
   totKm+=Number(r.km||0);
   totLiters+=Number(r.liters||0);
   if(hasH)totHours+=hVal;
@@ -1951,6 +1961,7 @@ $('exportCsv').onclick=()=>{
   if(r.hasGross)totProfit+=Number(r.profit||0);
 
   const profitColor=!r.hasGross?'#64748b':(Number(r.profit)>=0?'#13834a':'#c23b43');
+  const netBonusColor=rowNetWithBonus===null?'#64748b':(rowNetWithBonus>=0?'#13834a':'#c23b43');
   return `<tr style="background:${bg}">
    <td style="text-align:center">${fmtDate(r.date)}</td>
    <td style="text-align:center;font-weight:bold;color:${platColor};background:${platBg}">${r.platform||'Mercado Livre'}</td>
@@ -1967,6 +1978,7 @@ $('exportCsv').onclick=()=>{
    <td style="text-align:right;font-weight:bold;color:#1e293b">${fmtBRL(r.cost)}</td>
    <td style="text-align:right;font-weight:bold;color:#b45309">${bonusVal>0?fmtBRL(bonusVal):'—'}</td>
    <td style="text-align:right;font-weight:bold;color:${profitColor}">${r.hasGross?fmtBRL(r.profit):'—'}</td>
+   <td style="text-align:right;font-weight:bold;color:${netBonusColor}">${rowNetWithBonus!==null?fmtBRL(rowNetWithBonus):'—'}</td>
    <td style="text-align:right">${hRate!==null?fmtBRL(hRate)+'/h':'—'}</td>
   </tr>`;
  }).join('');
@@ -1989,8 +2001,8 @@ $('exportCsv').onclick=()=>{
  </head>
  <body>
   <table>
-   <tr><td colspan="16" class="title">RELATÓRIO DE ROTAS — ENVIOS PRO</td></tr>
-   <tr><td colspan="16" class="subtitle">Exportado em ${new Date().toLocaleDateString('pt-BR')} • Total de rotas: ${sorted.length}${periodNote} • Desenvolvido por Abraão Gessé</td></tr>
+   <tr><td colspan="17" class="title">RELATÓRIO DE ROTAS — ENVIOS PRO</td></tr>
+   <tr><td colspan="17" class="subtitle">Exportado em ${new Date().toLocaleDateString('pt-BR')} • Total de rotas: ${sorted.length}${periodNote} • Desenvolvido por Abraão Gessé</td></tr>
    <tr>
     <th>Data</th>
     <th>Plataforma</th>
@@ -2007,6 +2019,7 @@ $('exportCsv').onclick=()=>{
     <th>Custo Total</th>
     <th>Bônus Extra</th>
     <th>Lucro Líquido</th>
+    <th>Líquido + Bônus</th>
     <th>Valor / Hora</th>
    </tr>
    ${rowsHtml}
@@ -2025,11 +2038,8 @@ $('exportCsv').onclick=()=>{
     <td style="text-align:right">${fmtBRL(totCost)}</td>
     <td style="text-align:right;background-color:#fef3c7;color:#b45309">${fmtBRL(totBonus)}</td>
     <td style="text-align:right;background-color:#dcfce7;color:#13834a">${fmtBRL(totProfit)}</td>
+    <td style="text-align:right;background-color:#dcfce7;color:#13834a">${fmtBRL(totProfit+totBonus)}</td>
     <td style="text-align:right">${totHours>0?fmtBRL(totProfit/totHours)+'/h':'—'}</td>
-   </tr>
-   <tr class="total-row">
-    <td colspan="14" style="text-align:right">VALOR LÍQUIDO + BÔNUS TOTAL:</td>
-    <td colspan="2" style="text-align:right;background-color:#dcfce7;color:#13834a">${fmtBRL(totProfit+totBonus)}</td>
    </tr>
   </table>
  </body></html>`;
