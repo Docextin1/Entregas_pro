@@ -793,6 +793,60 @@ body.gc-locked-viewport .gc-login-box{margin:auto}
     </div>
    </div>
 
+   <div class="actions" style="margin:0 0 12px">
+    <button type="button" class="btn green" id="toggleReceivableFormBtn">Cadastrar Conta a Receber</button>
+   </div>
+   <div class="payable-form-box hidden" id="receivableFormDetails">
+    <div class="payable-form-summary" style="cursor:default">
+     <span>Dados da Conta a Receber</span>
+     <button type="button" class="btn light" id="closeReceivableFormBtn" style="padding:6px 10px">Fechar</button>
+    </div>
+    <form id="receivableForm">
+     <div class="payable-fields-grid">
+      <div class="field pf-4">
+       <label for="recName">Nome / Cliente</label>
+       <input type="text" id="recName" placeholder="Ex.: Pagamento de cliente, venda avulsa..." required autocomplete="off">
+      </div>
+      <div class="field pf-3">
+       <label for="recType">Tipo</label>
+       <input type="text" id="recType" placeholder="Ex.: Serviço, Venda, Comissão..." required autocomplete="off">
+      </div>
+      <div class="field pf-2">
+       <label for="recAmount">Valor (R$)</label>
+       <input type="number" id="recAmount" min="0.01" step="0.01" placeholder="0,00" required>
+      </div>
+      <div class="field pf-3">
+       <label for="recDate">Data</label>
+       <input type="date" id="recDate" required>
+      </div>
+      <div class="field pf-3">
+       <label for="recStatus">Status</label>
+       <select id="recStatus">
+        <option value="pending">Em aberto / A receber</option>
+        <option value="received">Recebido (Entrar no lucro e caixa)</option>
+       </select>
+      </div>
+      <div class="field pf-3" style="justify-content:flex-end">
+       <button type="submit" class="btn green" style="width:100%;height:44px">Cadastrar Recebimento</button>
+      </div>
+     </div>
+     <p class="hint" style="margin:8px 0 0">Contas marcadas como recebidas entram automaticamente no lucro e no saldo disponível do Caixa da Empresa.</p>
+    </form>
+   </div>
+
+   <h3 style="margin:10px 0 8px;font-size:14px">Contas cadastradas</h3>
+   <div style="overflow-x:auto">
+    <table>
+     <thead>
+      <tr>
+       <th>Data</th><th>Nome / Cliente</th><th>Tipo</th><th>Valor</th><th>Status</th><th>Ações</th>
+      </tr>
+     </thead>
+     <tbody id="manualReceivablesBody"></tbody>
+    </table>
+   </div>
+   <div class="empty" id="manualReceivablesEmpty">Nenhuma conta avulsa cadastrada.</div>
+
    <!-- Barra de Filtros por Data e Status em Contas a Receber -->
    <div class="date-filter-bar" aria-label="Filtros de Contas a Receber">
     <div class="date-filter-inputs">
@@ -1386,9 +1440,14 @@ let selectedPlatform='Mercado Livre';
 // Estados da Aba Gestão (Contas a Receber e Contas a Pagar)
 let confirmedReceivableIds=new Set(Array.isArray(readJSON('afe_confirmed_receivables',[]))?readJSON('afe_confirmed_receivables',[]):[]);
 let selectedReceivableIds=new Set();
+let manualReceivables=Array.isArray(readJSON('afe_manual_receivables',[]))?readJSON('afe_manual_receivables',[]):[];
 let payables=Array.isArray(readJSON('afe_payables',[]))?readJSON('afe_payables',[]):[];
 let savedExpenseTypes=Array.isArray(readJSON('afe_expense_types',[]))?readJSON('afe_expense_types',[]):[];
 let activeMgmtSubtab='receivable';
+
+function manualReceivedTotal(){
+ return round2(manualReceivables.filter(r=>r.status==='received').reduce((sum,r)=>sum+Number(r.amount||0),0));
+}
 
 // Estado compartilhado e sincronizado do filtro de datas (Histórico e Relatórios)
 let dateFilterState={active:false,start:'',end:''};
@@ -1672,6 +1731,7 @@ function persist(){
   localStorage.setItem('afe_settings',JSON.stringify(settings));
   localStorage.setItem('afe_routes',JSON.stringify(routes));
   localStorage.setItem('afe_confirmed_receivables',JSON.stringify([...confirmedReceivableIds]));
+  localStorage.setItem('afe_manual_receivables',JSON.stringify(manualReceivables));
   localStorage.setItem('afe_payables',JSON.stringify(payables));
   localStorage.setItem('afe_expense_types',JSON.stringify(savedExpenseTypes));
  }catch(e){
@@ -1774,7 +1834,16 @@ function renderCalc(){
  updateGoal()
 }
 
-function updateGoal(){const day=routes.filter(r=>r.date===today()&&r.hasGross).reduce((s,r)=>s+Number(r.profit||0),0),goal=Number(settings.dailyGoal)||0,pct=goal>0?Math.max(0,Math.min(100,day/goal*100)):0;$('goalText').textContent='Meta: '+money(goal);$('goalBar').style.width=pct+'%';$('goalStatus').textContent=money(day)+' de lucro hoje · '+(goal>0?money(Math.max(0,goal-day))+' restantes para a meta':'defina uma meta maior que zero')}
+function updateGoal(){
+ const routeProfit=routes.filter(r=>r.date===today()&&r.hasGross).reduce((s,r)=>s+Number(r.profit||0),0);
+ const manualProfit=manualReceivables.filter(r=>r.status==='received'&&r.date===today()).reduce((s,r)=>s+Number(r.amount||0),0);
+ const day=round2(routeProfit+manualProfit);
+ const goal=Number(settings.dailyGoal)||0;
+ const pct=goal>0?Math.max(0,Math.min(100,day/goal*100)):0;
+ $('goalText').textContent='Meta: '+money(goal);
+ $('goalBar').style.width=pct+'%';
+ $('goalStatus').textContent=money(day)+' de lucro hoje · '+(goal>0?money(Math.max(0,goal-day))+' restantes para a meta':'defina uma meta maior que zero');
+}
 
 function renderHistory(){
  syncDateFilterUI();
@@ -1784,9 +1853,21 @@ function renderHistory(){
  const emptyEl=$('historyEmpty');
  emptyEl.textContent=(routes.length&&!filtered.length)?'Nenhuma rota encontrada neste intervalo de datas.':'Nenhuma rota registrada ainda.';
  emptyEl.style.display=filtered.length?'none':'block';
- $('historySummary').style.display=filtered.length?'grid':'none';
+ $('historySummary').style.display=(filtered.length||manualReceivables.some(r=>r.status==='received'))?'grid':'none';
 
  let totalGross=0, totalProfit=0, totalMaint=0, totalFuel=0, totalBonus=0;
+ const filteredManualReceivables=manualReceivables.filter(r=>{
+  if(r.status!=='received')return false;
+  if(!dateFilterState.active)return true;
+  const d=String(r.date||'');
+  if(dateFilterState.start&&d<dateFilterState.start)return false;
+  if(dateFilterState.end&&d>dateFilterState.end)return false;
+  return true;
+ });
+ filteredManualReceivables.forEach(r=>{
+  totalGross+=Number(r.amount||0);
+  totalProfit+=Number(r.amount||0);
+ });
  [...filtered].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).forEach(r=>{
   if(r.hasGross && r.gross!==null){ totalGross += Number(r.gross||0); }
   if(r.hasGross && r.profit!==null){ totalProfit += Number(r.profit||0); }
@@ -1863,6 +1944,7 @@ function renderCashRegister(){
    totalCashIn+=routeProfit+routeBonus;
   }
  });
+ totalCashIn+=manualReceivedTotal();
 
  let totalCashOut=0;
  payables.forEach(p=>{
@@ -2138,7 +2220,134 @@ function renderReceivables(){
  $('recPendingNetWithBonus').textContent=money(pendingNetWithBonus);
  updateReceivablesSelectionUI(visibleRoutes);
  renderCashRegister();
+ renderManualReceivables();
 }
+
+function renderManualReceivables(){
+ const body=$('manualReceivablesBody');
+ const emptyEl=$('manualReceivablesEmpty');
+ if(!body||!emptyEl)return;
+ body.replaceChildren();
+ const sorted=[...manualReceivables].sort((a,b)=>{
+  if(String(a.date||'')!==String(b.date||''))return String(b.date||'').localeCompare(String(a.date||''));
+  return Number(b.createdAt||0)-Number(a.createdAt||0);
+ });
+ emptyEl.style.display=sorted.length?'none':'block';
+
+ sorted.forEach(item=>{
+  const tr=document.createElement('tr');
+  const received=item.status==='received';
+  [
+   new Date(String(item.date||today())+'T12:00:00').toLocaleDateString('pt-BR'),
+   item.name||'—',
+   item.type||'—',
+   money(item.amount||0)
+  ].forEach(value=>{
+   const td=document.createElement('td');
+   td.textContent=value;
+   tr.appendChild(td);
+  });
+
+  const tdStatus=document.createElement('td');
+  const status=document.createElement('span');
+  status.className='status-pill '+(received?'paid':'pending');
+  status.textContent=received?'Recebido':'Em aberto';
+  tdStatus.appendChild(status);
+  tr.appendChild(tdStatus);
+
+  const tdActions=document.createElement('td');
+  const actions=document.createElement('div');
+  actions.className='hist-row-actions';
+
+  const toggle=document.createElement('button');
+  toggle.type='button';
+  toggle.className=received?'btn light':'btn green';
+  toggle.style.padding='6px 9px';
+  toggle.textContent=received?'Desmarcar recebimento':'Confirmar recebido';
+  toggle.onclick=()=>{
+   const nextStatus=received?'pending':'received';
+   openManagementConfirmation({
+    title:nextStatus==='received'?'Confirmar conta recebida':'Reabrir conta a receber',
+    message:nextStatus==='received'
+     ?`Confirmar ${money(item.amount||0)} de "${item.name}" no lucro e no Caixa da Empresa?`
+     :`Remover ${money(item.amount||0)} de "${item.name}" do lucro e do Caixa da Empresa?`,
+    confirmText:nextStatus==='received'?'Confirmar recebimento':'Reabrir conta',
+    danger:nextStatus==='pending',
+    onConfirm:()=>{
+     item.status=nextStatus;
+     persist();
+     renderAll();
+     showToast(nextStatus==='received'?'Conta Recebida':'Conta Reaberta',nextStatus==='received'?'Valor lançado no lucro e no Caixa da Empresa.':'Valor removido do lucro e do Caixa da Empresa.','both');
+    }
+   });
+  };
+
+  const remove=document.createElement('button');
+  remove.type='button';
+  remove.className='btn red';
+  remove.style.padding='6px 9px';
+  remove.textContent='Excluir';
+  remove.onclick=()=>{
+   openManagementConfirmation({
+    title:'Excluir conta a receber',
+    message:`Deseja excluir permanentemente "${item.name}" no valor de ${money(item.amount||0)}?`,
+    confirmText:'Excluir',
+    danger:true,
+    onConfirm:()=>{
+     manualReceivables=manualReceivables.filter(r=>r.id!==item.id);
+     persist();
+     renderAll();
+     showToast('Conta Excluída','A conta a receber foi removida dos registros.','both');
+    }
+   });
+  };
+
+  actions.appendChild(toggle);
+  actions.appendChild(remove);
+  tdActions.appendChild(actions);
+  tr.appendChild(tdActions);
+  body.appendChild(tr);
+ });
+}
+
+$('toggleReceivableFormBtn').addEventListener('click',()=>{
+ const panel=$('receivableFormDetails');
+ const isOpening=panel.classList.contains('hidden');
+ panel.classList.toggle('hidden',!isOpening);
+ $('toggleReceivableFormBtn').textContent=isOpening?'Ocultar Cadastro':'Cadastrar Conta a Receber';
+ if(isOpening)$('recName').focus();
+});
+$('closeReceivableFormBtn').addEventListener('click',()=>{
+ $('receivableFormDetails').classList.add('hidden');
+ $('toggleReceivableFormBtn').textContent='Cadastrar Conta a Receber';
+});
+
+$('recDate').value=today();
+$('receivableForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const name=String($('recName').value||'').trim();
+ const type=String($('recType').value||'').trim();
+ const amount=Number($('recAmount').value);
+ const date=$('recDate').value||today();
+ const status=$('recStatus').value==='received'?'received':'pending';
+ if(!name||!type||!Number.isFinite(amount)||amount<=0){
+  showToast('Dados Incompletos','Preencha nome, tipo e um valor maior que zero.','both');
+  return;
+ }
+ manualReceivables.push({
+  id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),
+  name,type,amount:round2(amount),date,status,createdAt:Date.now()
+ });
+ persist();
+ $('receivableForm').reset();
+ $('recDate').value=today();
+ $('recStatus').value='pending';
+ $('receivableFormDetails').classList.add('hidden');
+ $('toggleReceivableFormBtn').textContent='Cadastrar Conta a Receber';
+ renderAll();
+ showToast(status==='received'?'Conta Cadastrada e Recebida':'Conta Cadastrada',
+  status==='received'?'Valor incluído no lucro e no Caixa da Empresa.':'A conta ficou registrada como pendente de recebimento.','both');
+});
 
 ['recFilterStart','recFilterEnd','recFilterStatus'].forEach(id=>{
  const el=$(id);
@@ -2911,7 +3120,17 @@ editRouteForm.addEventListener('submit',e=>{
 function renderReports(){
  syncDateFilterUI();
  const filtered=getFilteredRoutes();
- const n=filtered.length,g=filtered.filter(r=>r.hasGross),gross=g.reduce((s,r)=>s+Number(r.gross||0),0),cost=filtered.reduce((s,r)=>s+Number(r.cost||0),0),profit=g.reduce((s,r)=>s+Number(r.profit||0),0),km=filtered.reduce((s,r)=>s+Number(r.km||0),0);
+ const manualFiltered=manualReceivables.filter(r=>{
+  if(r.status!=='received')return false;
+  if(!dateFilterState.active)return true;
+  const d=String(r.date||'');
+  if(dateFilterState.start&&d<dateFilterState.start)return false;
+  if(dateFilterState.end&&d>dateFilterState.end)return false;
+  return true;
+ });
+ const manualGross=manualFiltered.reduce((s,r)=>s+Number(r.amount||0),0);
+ const manualProfit=manualGross;
+ const n=filtered.length,g=filtered.filter(r=>r.hasGross),gross=g.reduce((s,r)=>s+Number(r.gross||0),0)+manualGross,cost=filtered.reduce((s,r)=>s+Number(r.cost||0),0),profit=g.reduce((s,r)=>s+Number(r.profit||0),0)+manualProfit,km=filtered.reduce((s,r)=>s+Number(r.km||0),0);
  $('repCount').textContent=n;$('repGross').textContent=money(gross);$('repCost').textContent=money(cost);$('repProfit').textContent=money(profit);$('repKm').textContent=km.toFixed(1).replace('.',',')+' km';$('repAvg').textContent=money(g.length?profit/g.length:0);$('repKmCost').textContent=km?money(cost/km)+'/km':'—';$('repGoal').textContent=money(settings.dailyGoal);
 
  const calcPlatformStats=platName=>{
@@ -2993,6 +3212,7 @@ function renderAll(){
  renderHistory();
  renderCashRegister();
  renderReceivables();
+ renderManualReceivables();
  renderPayables();
  renderReports();
  renderSettings();
@@ -3191,11 +3411,12 @@ $('backupBtn').onclick=()=>{
   app:'Envios Pro • Análise Financeira',
   exportedAt:new Date().toISOString(),
   totalRoutes:routes.length,
-  summary:{totalGross,totalMaint,totalFuel,totalCost:totalMaint+totalFuel,totalProfit,totalBonus,totalProfitWithBonus:totalProfit+totalBonus},
+  summary:{totalGross:totalGross+manualReceivedTotal(),totalMaint,totalFuel,totalCost:totalMaint+totalFuel,totalProfit:totalProfit+manualReceivedTotal(),totalBonus,totalProfitWithBonus:totalProfit+manualReceivedTotal()+totalBonus},
   settings,
   routes:[...routes].sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)),
   management:{
    confirmedReceivableIds:[...confirmedReceivableIds],
+   manualReceivables,
    payables,
    savedExpenseTypes
   }
@@ -3229,6 +3450,17 @@ $('restoreFile').onchange=async e=>{
   if(data.management&&typeof data.management==='object'){
    if(Array.isArray(data.management.confirmedReceivableIds)){
     confirmedReceivableIds=new Set(data.management.confirmedReceivableIds.map(String));
+   }
+   if(Array.isArray(data.management.manualReceivables)){
+    manualReceivables=data.management.manualReceivables.map((r,i)=>({
+     id:String(r.id||`restored-rec-${Date.now()}-${i}`),
+     name:String(r.name||'Conta a receber'),
+     type:String(r.type||'Geral'),
+     amount:Number(r.amount||0),
+     date:String(r.date||today()),
+     status:r.status==='received'?'received':'pending',
+     createdAt:Number(r.createdAt||Date.now())
+    }));
    }
    if(Array.isArray(data.management.payables)){
     payables=data.management.payables;
