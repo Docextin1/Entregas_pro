@@ -1012,6 +1012,21 @@ body.gc-locked-viewport .gc-login-box{margin:auto}
  </div>
 </div>
 
+<!-- Confirmação de ações da Gestão -->
+<div id="managementConfirmModal" class="edit-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="managementConfirmTitle">
+ <div class="edit-modal-card" style="max-width:430px">
+  <div class="edit-modal-head">
+   <h3 id="managementConfirmTitle">Confirmar procedimento</h3>
+   <button type="button" class="edit-close-btn" id="managementConfirmClose" title="Fechar">✕</button>
+  </div>
+  <p id="managementConfirmMessage" class="sub" style="margin:8px 0 18px;font-size:13px"></p>
+  <div class="actions" style="justify-content:flex-end;margin-top:0">
+   <button type="button" class="btn light" id="managementConfirmCancel">Cancelar</button>
+   <button type="button" class="btn" id="managementConfirmAccept">Confirmar</button>
+  </div>
+ </div>
+</div>
+
 <!-- Modal de Edição de Conta a Pagar -->
 <div id="editPayableModal" class="edit-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="editPayableModalTitle">
  <div class="edit-modal-card" style="max-width:520px">
@@ -1623,6 +1638,38 @@ function showToast(title,description='',platform=selectedPlatform){
  setTimeout(()=>{t.style.opacity='0';t.style.transform='translate(-50%,-10px)';t.style.transition='all .3s ease';setTimeout(()=>t.remove(),300)},3400);
 }
 
+let managementConfirmCallback=null;
+
+function openManagementConfirmation({title,message,confirmText='Confirmar',danger=false,onConfirm}){
+ if(!onConfirm)return;
+ managementConfirmCallback=onConfirm;
+ $('managementConfirmTitle').textContent=title;
+ $('managementConfirmMessage').textContent=message;
+ const accept=$('managementConfirmAccept');
+ accept.textContent=confirmText;
+ accept.className=danger?'btn red':'btn';
+ $('managementConfirmModal').classList.remove('hidden');
+}
+
+function closeManagementConfirmation(){
+ managementConfirmCallback=null;
+ $('managementConfirmModal').classList.add('hidden');
+}
+
+$('managementConfirmCancel').addEventListener('click',closeManagementConfirmation);
+$('managementConfirmClose').addEventListener('click',closeManagementConfirmation);
+$('managementConfirmModal').addEventListener('click',e=>{
+ if(e.target===$('managementConfirmModal'))closeManagementConfirmation();
+});
+$('managementConfirmAccept').addEventListener('click',()=>{
+ const callback=managementConfirmCallback;
+ closeManagementConfirmation();
+ if(callback)callback();
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!$('managementConfirmModal').classList.contains('hidden'))closeManagementConfirmation();
+});
+
 function costData(){
  const km=num('km'),auto=$('useDefaultConsumption').checked,standard=Math.max(.1,Number(settings.defaultConsumption)||10);
  const liters=auto?(km>0?round2(km/standard):0):round2(num('liters')),fuel=num('fuel');
@@ -1981,46 +2028,39 @@ function renderReceivables(){
    btnConfirm.textContent='✓ Confirmado (Desfazer)';
    btnConfirm.title='Clique para estornar a confirmação deste recebimento';
    btnConfirm.onclick=()=>{
-     if(btnConfirm.dataset.confirming){
+     openManagementConfirmation({
+      title:'Desconfirmar recebimento',
+      message:`Deseja desfazer o recebimento da rota de ${money(r.hasGross?Number(r.gross||0):0)} em ${platName}?`,
+      confirmText:'Desconfirmar',
+      danger:true,
+      onConfirm:()=>{
       confirmedReceivableIds.delete(r.id);
       persist();
       renderReceivables();
       renderCashRegister();
       showToast('Recebimento Estornado','O valor foi estornado do Caixa da Empresa.',platName);
-     }else{
-      btnConfirm.dataset.confirming='1';
-      btnConfirm.textContent='Confirmar estorno?';
-      setTimeout(()=>{
-       if(btnConfirm.isConnected){
-        delete btnConfirm.dataset.confirming;
-        btnConfirm.textContent='✓ Confirmado (Desfazer)';
-       }
-      },3500);
      }
-   };
+     });
+    };
   }else{
    btnConfirm.className='btn green';
    btnConfirm.style.padding='6px 10px';
    btnConfirm.textContent='Confirmar recebimento';
    btnConfirm.onclick=()=>{
-     if(btnConfirm.dataset.confirming){
+     openManagementConfirmation({
+      title:'Confirmar recebimento',
+      message:`Deseja confirmar o recebimento desta rota de ${platName} e creditar o valor no Caixa da Empresa?`,
+      confirmText:'Confirmar recebimento',
+      onConfirm:()=>{
       confirmedReceivableIds.add(r.id);
       selectedReceivableIds.delete(r.id);
       persist();
       renderReceivables();
       renderCashRegister();
       showToast('Entrada Confirmada no Caixa',`Rota (${platName}) creditada no Caixa da Empresa!`,platName);
-     }else{
-      btnConfirm.dataset.confirming='1';
-      btnConfirm.textContent='Confirmar recebimento?';
-      setTimeout(()=>{
-       if(btnConfirm.isConnected){
-        delete btnConfirm.dataset.confirming;
-        btnConfirm.textContent='Confirmar recebimento';
-       }
-      },3500);
      }
-   };
+     });
+    };
   }
   tdAction.appendChild(btnConfirm);
   tr.appendChild(tdAction);
@@ -2067,29 +2107,22 @@ $('btnConfirmSelectedReceivables').addEventListener('click',()=>{
   return;
  }
  const btn=$('btnConfirmSelectedReceivables');
- if(btn.dataset.confirming){
+ openManagementConfirmation({
+  title:'Confirmar recebimentos em lote',
+  message:`Deseja confirmar ${selectedReceivableIds.size} recebimento(s) selecionado(s) e creditar os valores no Caixa da Empresa?`,
+  confirmText:'Confirmar selecionados',
+  onConfirm:()=>{
   selectedReceivableIds.forEach(id=>{
    confirmedReceivableIds.add(id);
   });
   const totalSelected=selectedReceivableIds.size;
   selectedReceivableIds.clear();
-  delete btn.dataset.confirming;
-  btn.innerHTML='Confirmar Pagamento (<span id="recSelectedCount">0</span>)';
   persist();
   renderReceivables();
   renderCashRegister();
   showToast('Entradas Confirmadas no Caixa',`${totalSelected} rota(s) confirmada(s) e creditada(s) no Caixa da Empresa.`,'both');
- }else{
-  btn.dataset.confirming='1';
-  btn.textContent=`Confirmar ${selectedReceivableIds.size} recebimento(s)?`;
-  setTimeout(()=>{
-   if(btn.isConnected){
-    delete btn.dataset.confirming;
-    btn.innerHTML='Confirmar Pagamento (<span id="recSelectedCount">0</span>)';
-    updateReceivablesSelectionUI(getFilteredReceivables());
-   }
-  },3500);
- }
+  }
+ });
 });
 
 // --- 2. CONTAS A PAGAR ---
@@ -2377,22 +2410,19 @@ function renderPayables(){
    toggleStatusBtn.style.padding='6px 9px';
    toggleStatusBtn.textContent='Reabrir Débito';
    toggleStatusBtn.onclick=()=>{
-    if(toggleStatusBtn.dataset.confirming){
+     openManagementConfirmation({
+      title:'Reabrir débito',
+      message:`Deseja reabrir "${p.name}" e estornar ${money(p.amount)} do Caixa da Empresa?`,
+      confirmText:'Reabrir débito',
+      danger:true,
+      onConfirm:()=>{
      p.status='debit';
      persist();
      renderPayables();
      renderCashRegister();
      showToast('Débito Reaberto',`O valor de ${money(p.amount)} ("${p.name}") foi estornado de volta ao Caixa.`,'both');
-    }else{
-     toggleStatusBtn.dataset.confirming='1';
-     toggleStatusBtn.textContent='Confirmar reabertura?';
-     setTimeout(()=>{
-      if(toggleStatusBtn.isConnected){
-       delete toggleStatusBtn.dataset.confirming;
-       toggleStatusBtn.textContent='Reabrir Débito';
-      }
-     },3500);
     }
+     });
    };
   }else{
    toggleStatusBtn.className='btn green';
@@ -2400,22 +2430,18 @@ function renderPayables(){
    toggleStatusBtn.textContent='Pagar';
    toggleStatusBtn.title='Confirmar pagamento e deduzir do Caixa da Empresa';
    toggleStatusBtn.onclick=()=>{
-    if(toggleStatusBtn.dataset.confirming){
+    openManagementConfirmation({
+     title:'Confirmar pagamento',
+     message:`Deseja marcar "${p.name}" como paga e deduzir ${money(p.amount)} do Caixa da Empresa?`,
+     confirmText:'Confirmar pagamento',
+     onConfirm:()=>{
      p.status='paid';
      persist();
      renderPayables();
      renderCashRegister();
      showToast('Pagamento Confirmado',`"${p.name}" (${money(p.amount)}) pago e deduzido do Caixa da Empresa!`,'both');
-    }else{
-     toggleStatusBtn.dataset.confirming='1';
-     toggleStatusBtn.textContent='Confirmar pagamento?';
-     setTimeout(()=>{
-      if(toggleStatusBtn.isConnected){
-       delete toggleStatusBtn.dataset.confirming;
-       toggleStatusBtn.textContent='Pagar';
-      }
-     },3500);
     }
+    });
    };
   }
 
@@ -2432,17 +2458,19 @@ function renderPayables(){
   delBtn.style.padding='6px 9px';
   delBtn.textContent='Excluir';
   delBtn.onclick=()=>{
-   if(delBtn.dataset.confirming){
+   openManagementConfirmation({
+    title:'Excluir despesa',
+    message:`Deseja excluir permanentemente "${p.name}" no valor de ${money(p.amount)}?`,
+    confirmText:'Excluir despesa',
+    danger:true,
+    onConfirm:()=>{
     payables=payables.filter(x=>x.id!==p.id);
     persist();
     renderPayables();
     renderCashRegister();
     showToast('Despesa Removida',`"${p.name}" foi excluída das Contas a Pagar.`,'both');
-   }else{
-    delBtn.dataset.confirming='1';
-    delBtn.textContent='Confirmar exclusão?';
-    setTimeout(()=>{if(delBtn.isConnected){delete delBtn.dataset.confirming;delBtn.textContent='Excluir';}},3500);
-   }
+    }
+   });
   };
 
   actWrap.appendChild(toggleStatusBtn);
