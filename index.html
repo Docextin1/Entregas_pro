@@ -93,6 +93,18 @@ tr.row-selected{background:#eef4ff}
 .payable-form-box h3{color:var(--navy);margin:0 0 12px;font-size:15px}
 .payable-fields-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:11px}
 .pf-4{grid-column:span 4}.pf-3{grid-column:span 3}.pf-2{grid-column:span 2}.pf-6{grid-column:span 6}.pf-12{grid-column:span 12}
+.payable-form-box{padding:0}
+.payable-form-summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;font-size:14px;font-weight:900;color:var(--navy);user-select:none}
+.payable-form-summary::-webkit-details-marker{display:none}
+.payable-form-summary::after{content:"▾";font-size:12px;color:#64748b;transition:transform .18s ease}
+.payable-form-box[open] .payable-form-summary::after{transform:rotate(180deg)}
+.payable-form-box #payableForm{padding:0 16px 14px;border-top:1px solid #e5e9f2;margin-top:2px}
+.payable-form-box #payableForm .payable-fields-grid{padding-top:12px}
+#management > .card.payable-active .cash-register-card{padding:10px 16px;margin:6px 0 10px}
+#management > .card.payable-active .cash-icon-box{width:42px;height:42px;border-radius:12px;font-size:20px}
+#management > .card.payable-active .cash-balance-value{font-size:clamp(22px,3.2vw,30px);margin-top:1px}
+#management > .card.payable-active .cash-sub-hint{margin-top:1px}
+#management > .card.payable-active .cash-stat-chip{padding:6px 11px}
 
 /* Modal de Edição de Corrida no Histórico */
 .edit-modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.65);backdrop-filter:blur(3px);z-index:9990;display:flex;align-items:center;justify-content:center;padding:14px;animation:appear .18s ease}
@@ -360,6 +372,54 @@ body.gc-locked-viewport .gc-login-box{margin:auto}
 .gc-sticker-img{width:116px;height:116px;object-fit:contain;display:block;filter:drop-shadow(0 4px 10px rgba(15,23,42,.18))}
 
 @media(max-width:760px){.brand{align-items:flex-start;flex-direction:column}.marketplaces{width:100%}.s8,.s6,.s4,.s3{grid-column:span 12}.pf-4,.pf-3,.pf-2,.pf-6{grid-column:span 12}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.history-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.platform-compare{grid-template-columns:1fr}.card{padding:16px}.date-filter-bar{align-items:stretch}.date-filter-inputs{width:100%}.date-filter-field{flex:1;min-width:130px}.edit-preview-bar{grid-template-columns:repeat(2,minmax(0,1fr))}.cash-breakdown{width:100%}.cash-stat-chip{flex:1}}@media(max-width:430px){.wrap{padding-left:12px;padding-right:12px}.top{padding:16px 14px 20px}.brand-left{gap:12px}.brand-emblem{width:54px;height:54px;border-radius:15px}.market-logo{flex:1;justify-content:center;padding:8px 7px;font-size:11px}.market-logo svg,.market-logo img{width:30px;height:30px}.tab{padding:8px 11px;gap:8px}.nav-icon{width:30px;height:30px;font-size:15px}.tab b{font-size:12px}.tab small{font-size:9px}.fields{grid-template-columns:1fr}.field.full{grid-column:auto}.kpi strong{font-size:18px}.developer-top{display:block;margin:2px 0 0}body.gc-locked-viewport .wrap{padding:6px 6px 8px}body.gc-locked-viewport #general-chat > .card{padding:8px 9px}.edit-preview-bar{grid-template-columns:1fr}.mgmt-subtab{font-size:12px;padding:9px 6px}}
+
+/* Gestão Financeira responsiva em desktop, tablet e celular */
+@media(max-width:760px){
+ #management>.card{padding:12px}
+ .mgmt-subtabs{margin-bottom:10px}
+ #management>.card.payable-active .cash-register-card{padding:9px 12px;margin:5px 0 8px}
+ #management>.card.payable-active .cash-main-block{width:100%;gap:9px}
+ #management>.card.payable-active .cash-icon-box{width:38px;height:38px;font-size:18px}
+ #management>.card.payable-active .cash-balance-value{font-size:24px}
+ #management>.card.payable-active .cash-sub-hint{display:none}
+ #management>.card.payable-active .cash-breakdown{gap:6px}
+ #management>.card.payable-active .cash-stat-chip{min-width:0;padding:5px 9px}
+ .payable-form-box{border-radius:12px;margin-bottom:12px}
+ .payable-form-summary{min-height:44px;padding:10px 12px;font-size:13px}
+ .payable-form-box #payableForm{padding:0 12px 12px}
+ .payable-fields-grid{gap:9px}
+ .pf-4,.pf-3,.pf-2,.pf-6{grid-column:span 6}
+ .payable-form-box .field input,.payable-form-box .field select{min-height:42px;padding:9px 10px;font-size:14px}
+ .payable-form-box .btn{min-height:42px}
+ .payable-form-box #payableForm .actions{margin-top:10px}
+ .expense-type-dropdown{max-height:180px}
+}
+
+@media(max-width:430px){
+ #management>.card{padding:10px}
+ .mgmt-subtabs{gap:4px;padding:4px}
+ .mgmt-subtab{font-size:11.5px;padding:8px 4px}
+ #management>.card.payable-active .cash-register-card{padding:8px 10px;border-radius:13px}
+ #management>.card.payable-active .cash-label{font-size:9.5px}
+ #management>.card.payable-active .cash-pill{display:none}
+ #management>.card.payable-active .cash-balance-value{font-size:21px}
+ #management>.card.payable-active .cash-icon-box{width:34px;height:34px;font-size:16px;border-radius:10px}
+ #management>.card.payable-active .cash-breakdown{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+ #management>.card.payable-active .cash-stat-chip{width:100%;padding:5px 8px}
+ #management>.card.payable-active .cash-stat-chip small{font-size:8.5px}
+ #management>.card.payable-active .cash-stat-chip strong{font-size:12px}
+ .payable-form-summary{padding:9px 10px;font-size:12.5px}
+ .payable-form-box #payableForm{padding:0 10px 10px}
+ .payable-fields-grid{grid-template-columns:minmax(0,1fr);gap:8px}
+ .pf-4,.pf-3,.pf-2,.pf-6,.pf-12{grid-column:span 12}
+ .payable-form-box .field{gap:4px}
+ .payable-form-box .field input,.payable-form-box .field select{width:100%;max-width:100%;min-height:40px;font-size:13.5px}
+ .payable-form-box .btn{height:40px!important}
+ .date-filter-bar{padding:9px 10px}
+ .date-filter-field{min-width:0}
+ .date-filter-field input[type=date],.date-filter-field select{width:100%;max-width:100%}
+ #payablesSummary{grid-template-columns:1fr}
+}
 </style>
 <script>
 // Geração dinâmica do Ícone Oficial e Manifesto PWA para instalação no celular
@@ -802,8 +862,9 @@ body.gc-locked-viewport .gc-login-box{margin:auto}
   <!-- SUBABA 2: CONTAS A PAGAR -->
   <div class="mgmt-pane" id="mgmt-payable">
    <!-- Formulário de Cadastro de Despesa -->
-   <form class="payable-form-box" id="payableForm">
-    <h3>Cadastrar Nova Conta / Despesa</h3>
+   <details class="payable-form-box" id="payableFormDetails">
+    <summary class="payable-form-summary">Cadastrar Nova Conta / Despesa</summary>
+    <form id="payableForm">
     <div class="payable-fields-grid">
      <div class="field pf-4">
       <label for="payName">Nome do pagamento</label>
@@ -853,7 +914,8 @@ body.gc-locked-viewport .gc-login-box{margin:auto}
      </div>
     </div>
     <p class="hint" id="payRecurrenceHint" style="margin:8px 0 0">Despesas cadastradas como "Pago" ou baixadas na lista são deduzidas automaticamente do Caixa da Empresa.</p>
-   </form>
+    </form>
+   </details>
 
    <!-- Barra de Filtros por Data e Status -->
    <div class="date-filter-bar" aria-label="Filtros de Contas a Pagar">
@@ -1835,6 +1897,8 @@ function setMgmtSubtab(subtabId){
  });
  $('mgmt-receivable').classList.toggle('active',subtabId==='receivable');
  $('mgmt-payable').classList.toggle('active',subtabId==='payable');
+ const managementCard=document.querySelector('#management > .card');
+ if(managementCard)managementCard.classList.toggle('payable-active',subtabId==='payable');
  const tag=$('mgmtActiveTag');
  if(tag)tag.textContent=subtabId==='receivable'?'Contas a Receber':'Contas a Pagar';
 }
