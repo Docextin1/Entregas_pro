@@ -1981,23 +1981,45 @@ function renderReceivables(){
    btnConfirm.textContent='✓ Confirmado (Desfazer)';
    btnConfirm.title='Clique para estornar a confirmação deste recebimento';
    btnConfirm.onclick=()=>{
-    confirmedReceivableIds.delete(r.id);
-    persist();
-    renderReceivables();
-    renderCashRegister();
-    showToast('Recebimento Estornado','O valor foi estornado do Caixa da Empresa.',platName);
+     if(btnConfirm.dataset.confirming){
+      confirmedReceivableIds.delete(r.id);
+      persist();
+      renderReceivables();
+      renderCashRegister();
+      showToast('Recebimento Estornado','O valor foi estornado do Caixa da Empresa.',platName);
+     }else{
+      btnConfirm.dataset.confirming='1';
+      btnConfirm.textContent='Confirmar estorno?';
+      setTimeout(()=>{
+       if(btnConfirm.isConnected){
+        delete btnConfirm.dataset.confirming;
+        btnConfirm.textContent='✓ Confirmado (Desfazer)';
+       }
+      },3500);
+     }
    };
   }else{
    btnConfirm.className='btn green';
    btnConfirm.style.padding='6px 10px';
    btnConfirm.textContent='Confirmar recebimento';
    btnConfirm.onclick=()=>{
-    confirmedReceivableIds.add(r.id);
-    selectedReceivableIds.delete(r.id);
-    persist();
-    renderReceivables();
-    renderCashRegister();
-    showToast('Entrada Confirmada no Caixa',`Rota (${platName}) creditada no Caixa da Empresa!`,platName);
+     if(btnConfirm.dataset.confirming){
+      confirmedReceivableIds.add(r.id);
+      selectedReceivableIds.delete(r.id);
+      persist();
+      renderReceivables();
+      renderCashRegister();
+      showToast('Entrada Confirmada no Caixa',`Rota (${platName}) creditada no Caixa da Empresa!`,platName);
+     }else{
+      btnConfirm.dataset.confirming='1';
+      btnConfirm.textContent='Confirmar recebimento?';
+      setTimeout(()=>{
+       if(btnConfirm.isConnected){
+        delete btnConfirm.dataset.confirming;
+        btnConfirm.textContent='Confirmar recebimento';
+       }
+      },3500);
+     }
    };
   }
   tdAction.appendChild(btnConfirm);
@@ -2044,15 +2066,30 @@ $('btnConfirmSelectedReceivables').addEventListener('click',()=>{
   showToast('Nenhuma Rota Selecionada','Marque ao menos uma caixinha ao lado das rotas (ou selecione todas) antes de confirmar.','both');
   return;
  }
- selectedReceivableIds.forEach(id=>{
-  confirmedReceivableIds.add(id);
- });
- const totalSelected=selectedReceivableIds.size;
- selectedReceivableIds.clear();
- persist();
- renderReceivables();
- renderCashRegister();
- showToast('Entradas Confirmadas no Caixa',`${totalSelected} rota(s) confirmada(s) e creditada(s) no Caixa da Empresa.`,'both');
+ const btn=$('btnConfirmSelectedReceivables');
+ if(btn.dataset.confirming){
+  selectedReceivableIds.forEach(id=>{
+   confirmedReceivableIds.add(id);
+  });
+  const totalSelected=selectedReceivableIds.size;
+  selectedReceivableIds.clear();
+  delete btn.dataset.confirming;
+  btn.innerHTML='Confirmar Pagamento (<span id="recSelectedCount">0</span>)';
+  persist();
+  renderReceivables();
+  renderCashRegister();
+  showToast('Entradas Confirmadas no Caixa',`${totalSelected} rota(s) confirmada(s) e creditada(s) no Caixa da Empresa.`,'both');
+ }else{
+  btn.dataset.confirming='1';
+  btn.textContent=`Confirmar ${selectedReceivableIds.size} recebimento(s)?`;
+  setTimeout(()=>{
+   if(btn.isConnected){
+    delete btn.dataset.confirming;
+    btn.innerHTML='Confirmar Pagamento (<span id="recSelectedCount">0</span>)';
+    updateReceivablesSelectionUI(getFilteredReceivables());
+   }
+  },3500);
+ }
 });
 
 // --- 2. CONTAS A PAGAR ---
@@ -2340,11 +2377,22 @@ function renderPayables(){
    toggleStatusBtn.style.padding='6px 9px';
    toggleStatusBtn.textContent='Reabrir Débito';
    toggleStatusBtn.onclick=()=>{
-    p.status='debit';
-    persist();
-    renderPayables();
-    renderCashRegister();
-    showToast('Débito Reaberto',`O valor de ${money(p.amount)} ("${p.name}") foi estornado de volta ao Caixa.`,'both');
+    if(toggleStatusBtn.dataset.confirming){
+     p.status='debit';
+     persist();
+     renderPayables();
+     renderCashRegister();
+     showToast('Débito Reaberto',`O valor de ${money(p.amount)} ("${p.name}") foi estornado de volta ao Caixa.`,'both');
+    }else{
+     toggleStatusBtn.dataset.confirming='1';
+     toggleStatusBtn.textContent='Confirmar reabertura?';
+     setTimeout(()=>{
+      if(toggleStatusBtn.isConnected){
+       delete toggleStatusBtn.dataset.confirming;
+       toggleStatusBtn.textContent='Reabrir Débito';
+      }
+     },3500);
+    }
    };
   }else{
    toggleStatusBtn.className='btn green';
@@ -2352,11 +2400,22 @@ function renderPayables(){
    toggleStatusBtn.textContent='Pagar';
    toggleStatusBtn.title='Confirmar pagamento e deduzir do Caixa da Empresa';
    toggleStatusBtn.onclick=()=>{
-    p.status='paid';
-    persist();
-    renderPayables();
-    renderCashRegister();
-    showToast('Pagamento Confirmado',`"${p.name}" (${money(p.amount)}) pago e deduzido do Caixa da Empresa!`,'both');
+    if(toggleStatusBtn.dataset.confirming){
+     p.status='paid';
+     persist();
+     renderPayables();
+     renderCashRegister();
+     showToast('Pagamento Confirmado',`"${p.name}" (${money(p.amount)}) pago e deduzido do Caixa da Empresa!`,'both');
+    }else{
+     toggleStatusBtn.dataset.confirming='1';
+     toggleStatusBtn.textContent='Confirmar pagamento?';
+     setTimeout(()=>{
+      if(toggleStatusBtn.isConnected){
+       delete toggleStatusBtn.dataset.confirming;
+       toggleStatusBtn.textContent='Pagar';
+      }
+     },3500);
+    }
    };
   }
 
@@ -2381,8 +2440,8 @@ function renderPayables(){
     showToast('Despesa Removida',`"${p.name}" foi excluída das Contas a Pagar.`,'both');
    }else{
     delBtn.dataset.confirming='1';
-    delBtn.textContent='Confirmar?';
-    setTimeout(()=>{if(delBtn.isConnected){delete delBtn.dataset.confirming;delBtn.textContent='Excluir';}},3000);
+    delBtn.textContent='Confirmar exclusão?';
+    setTimeout(()=>{if(delBtn.isConnected){delete delBtn.dataset.confirming;delBtn.textContent='Excluir';}},3500);
    }
   };
 
