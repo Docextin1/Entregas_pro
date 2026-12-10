@@ -782,8 +782,8 @@ body.gc-locked-viewport .gc-login-box{margin:auto}
    </div>
    <div class="empty" id="receivablesEmpty">Nenhuma rota registrada para conferência de recebimento.</div>
 
-   <!-- Indicadores Inferiores Exclusivos de Rotas Confirmadas -->
-   <div class="history-summary-grid" id="receivablesSummary" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+   <!-- Indicadores Inferiores de Contas a Receber -->
+   <div class="history-summary-grid" id="receivablesSummary">
     <div class="history-summary-item gross">
      <span>Faturamento Bruto (Rotas Confirmadas)</span>
      <strong id="recConfirmedGross">R$ 0,00</strong>
@@ -791,6 +791,10 @@ body.gc-locked-viewport .gc-login-box{margin:auto}
     <div class="history-summary-item profit">
      <span>Lucro Líquido Total + Bônus Recebidos (Confirmados)</span>
      <strong id="recConfirmedNetWithBonus">R$ 0,00</strong>
+    </div>
+    <div class="history-summary-item debit-box">
+     <span>Total Pendente a Receber (Líquido + Bônus)</span>
+     <strong id="recPendingNetWithBonus">R$ 0,00</strong>
     </div>
    </div>
   </div>
@@ -1879,8 +1883,12 @@ function renderReceivables(){
  let confirmedProfit=0;
  let confirmedBonus=0;
  let confirmedCount=0;
+ let pendingNetWithBonus=0;
 
- const sorted=[...visibleRoutes].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+ const sorted=[...visibleRoutes].sort((a,b)=>{
+  if(String(a.date||'')!==String(b.date||''))return String(b.date||'').localeCompare(String(a.date||''));
+  return Number(b.createdAt||0)-Number(a.createdAt||0);
+ });
  sorted.forEach(r=>{
   const isConfirmed=confirmedReceivableIds.has(r.id);
   const isSelected=selectedReceivableIds.has(r.id);
@@ -1891,6 +1899,9 @@ function renderReceivables(){
    if(r.hasGross&&r.gross!==null)confirmedGross+=Number(r.gross||0);
    if(r.hasGross&&r.profit!==null)confirmedProfit+=Number(r.profit||0);
    confirmedBonus+=routeBonus;
+  }else{
+   const routeProfit=r.hasGross&&r.profit!==null?Number(r.profit||0):0;
+   pendingNetWithBonus+=routeProfit+routeBonus;
   }
 
   const tr=document.createElement('tr');
@@ -1998,6 +2009,7 @@ function renderReceivables(){
  $('recConfirmedCountTag').textContent=`${confirmedCount} confirmada(s)`;
  $('recConfirmedGross').textContent=money(confirmedGross);
  $('recConfirmedNetWithBonus').textContent=money(confirmedProfit+confirmedBonus);
+ $('recPendingNetWithBonus').textContent=money(pendingNetWithBonus);
  updateReceivablesSelectionUI(visibleRoutes);
  renderCashRegister();
 }
@@ -2271,8 +2283,8 @@ function renderPayables(){
  });
 
  const sorted=[...filteredList].sort((a,b)=>{
-  if(a.date!==b.date)return String(a.date).localeCompare(String(b.date));
-  return Number(a.createdAt||0)-Number(b.createdAt||0);
+  if(String(a.date||'')!==String(b.date||''))return String(b.date||'').localeCompare(String(a.date||''));
+  return Number(b.createdAt||0)-Number(a.createdAt||0);
  });
 
  sorted.forEach(p=>{
