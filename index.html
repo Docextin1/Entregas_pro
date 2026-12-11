@@ -420,6 +420,50 @@ body.gc-locked-viewport .gc-login-box{margin:auto}
  .date-filter-field input[type=date],.date-filter-field select{width:100%;max-width:100%}
  #payablesSummary{grid-template-columns:1fr}
 }
+
+/* Navegação lateral principal */
+.menu-trigger{position:fixed;top:12px;left:12px;z-index:10040;width:44px;height:44px;border:0;border-radius:12px;background:transparent;color:#172554;font-size:24px;line-height:1;font-weight:900;display:grid;place-items:center;cursor:pointer;transition:background .16s ease,transform .16s ease}
+.menu-trigger:hover{background:rgba(255,255,255,.58)}
+.menu-trigger:active{transform:scale(.94)}
+.menu-trigger:focus-visible,.menu-close:focus-visible,.tab:focus-visible{outline:3px solid #253b80;outline-offset:2px}
+.menu-trigger.open{color:#172554;background:rgba(255,255,255,.72)}
+.menu-backdrop{position:fixed;inset:0;z-index:10010;background:rgba(15,23,42,.38);opacity:0;visibility:hidden;transition:opacity .22s ease,visibility .22s ease}
+.menu-backdrop.open{opacity:1;visibility:visible}
+.tabs{position:fixed;z-index:10030;top:0;left:0;width:min(380px,50vw);height:100dvh;margin:0;padding:14px 14px 18px;display:flex;flex-direction:column;flex-wrap:nowrap;gap:8px;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#fff3ad;border-right:1.5px solid #ead879;box-shadow:18px 0 38px rgba(23,37,84,.18);transform:translateX(-105%);transition:transform .24s cubic-bezier(.22,.61,.36,1);scrollbar-width:none}
+.tabs.open{transform:translateX(0)}
+.menu-drawer-head{position:relative;z-index:2;min-height:58px;padding:0 48px 8px 58px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid rgba(23,37,84,.10);margin-bottom:4px}
+.menu-drawer-head div{display:flex;flex-direction:column;min-width:0}
+.menu-drawer-head strong{font-size:17px;color:#172554;line-height:1.1}
+.menu-kicker{font-size:9px;font-weight:950;letter-spacing:.12em;color:#766717;margin-bottom:3px}
+.menu-close{position:absolute;right:2px;top:8px;width:44px;height:44px;border:0;border-radius:12px;background:rgba(255,255,255,.72);color:#172554;font-size:24px;font-weight:900;cursor:pointer}
+.menu-art{position:absolute;z-index:0;left:0;top:62px;width:100%;height:calc(100% - 62px);object-fit:cover;pointer-events:none}
+.tabs>.tab{position:relative;z-index:2;flex:none;width:100%;min-width:0;margin:0;border:1px solid rgba(23,37,84,.07);border-radius:14px;background:rgba(255,255,255,.82);padding:10px 12px;color:#69758b;box-shadow:0 3px 12px rgba(23,37,84,.04)}
+.tabs>.tab:hover{background:#fff;border-color:rgba(37,59,128,.18)}
+.tabs>.tab.active{background:#fff;border-color:#d9b900;box-shadow:0 6px 18px rgba(23,37,84,.10);color:#172554}
+.tabs>.tab.active:after{display:none}
+.tabs>.tab b{font-size:13px}
+.tabs>.tab small{font-size:10px}
+body.menu-open{overflow:hidden}
+.top .brand{margin-left:44px}
+
+@media(max-width:760px){
+ .top .brand{margin-left:38px}
+ .tabs{width:50vw;min-width:160px;max-width:none;padding:10px 8px 14px}
+ .menu-drawer-head{min-height:54px;padding:0 46px 7px 52px}
+ .menu-drawer-head strong{font-size:15px}
+ .menu-kicker{font-size:8px}
+ .tabs>.tab{padding:9px 8px;gap:7px;border-radius:12px}
+ .tabs>.tab .nav-icon{width:32px;height:32px;font-size:15px;border-radius:10px}
+ .tabs>.tab b{font-size:11.5px}
+ .tabs>.tab small{font-size:8.5px;line-height:1.25}
+}
+
+@media(max-width:430px){
+ .menu-trigger{top:8px;left:8px;width:42px;height:42px}
+ .top .brand{margin-left:34px}
+ .tabs{width:50vw;min-width:150px}
+ .menu-drawer-head{padding-left:48px}
+}
 </style>
 <script>
 // Geração dinâmica do Ícone Oficial e Manifesto PWA para instalação no celular
@@ -675,7 +719,19 @@ body.gc-locked-viewport .gc-login-box{margin:auto}
   </div>
  </div>
 </header>
-<main class="wrap"><nav class="tabs" aria-label="Navegação principal"><button class="tab active" data-page="calc"><span class="nav-icon">⌁</span><span><b>Calculadora</b><small>Simular uma rota</small></span></button><button class="tab" data-page="settings"><span class="nav-icon">⚙</span><span><b>Configurações</b><small>Custos e veículo</small></span></button><button class="tab" data-page="history"><span class="nav-icon">◷</span><span><b>Histórico</b><small>Rotas registradas</small></span></button><button class="tab" data-page="management"><span class="nav-icon">💼</span><span><b>Gestão</b><small>Receber e Pagar</small></span></button><button class="tab" data-page="reports"><span class="nav-icon">▥</span><span><b>Relatórios</b><small>Visão financeira</small></span></button><button class="tab" data-page="general-chat"><span class="nav-icon">💬</span><span><b>Chat Geral</b><small>Motoristas ao vivo</small></span></button><button class="tab" data-page="ai-support"><span class="nav-icon">✦</span><span><b>Suporte IA</b><small>Abraão Gessé</small></span></button></nav>
+ <button type="button" class="menu-trigger" id="menuTrigger" aria-label="Abrir menu de páginas" aria-expanded="false" aria-controls="mainMenu"><span aria-hidden="true">☰</span></button>
+ <div class="menu-backdrop" id="menuBackdrop" aria-hidden="true"></div>
+ <main class="wrap"><nav class="tabs" id="mainMenu" aria-label="Navegação principal" aria-hidden="true">
+  <div class="menu-drawer-head"><div><span class="menu-kicker">ENVIOS PRO</span><strong>Páginas</strong></div><button type="button" class="menu-close" id="menuClose" aria-label="Fechar menu">×</button></div>
+  <svg class="menu-art" viewBox="0 0 320 620" fill="none" aria-hidden="true">
+   <g stroke="#172554" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".18">
+    <path d="M35 78h78l25 24v44H35z"/><circle cx="57" cy="148" r="12"/><circle cx="116" cy="148" r="12"/><path d="M138 102h42l20 24v20h-62"/><path d="M180 126h13l10 12v8h-23"/>
+    <path d="M205 235h76v54h-76zM205 235l38-24 38 24M243 211v78M205 235l38 24 38-24"/>
+    <path d="M32 386h118v64H32zM32 386l59-38 59 38M91 348v102M32 386l59 31 59-31"/>
+    <path d="M194 470h68l22 18v40h-90z"/><circle cx="216" cy="530" r="11"/><circle cx="264" cy="530" r="11"/><path d="M238 488h24l13 18h-37"/>
+   </g>
+  </svg>
+  <button class="tab active" data-page="calc"><span class="nav-icon">⌁</span><span><b>Calculadora</b><small>Simular uma rota</small></span></button><button class="tab" data-page="settings"><span class="nav-icon">⚙</span><span><b>Configurações</b><small>Custos e veículo</small></span></button><button class="tab" data-page="history"><span class="nav-icon">◷</span><span><b>Histórico</b><small>Rotas registradas</small></span></button><button class="tab" data-page="management"><span class="nav-icon">💼</span><span><b>Gestão</b><small>Receber e Pagar</small></span></button><button class="tab" data-page="reports"><span class="nav-icon">▥</span><span><b>Relatórios</b><small>Visão financeira</small></span></button><button class="tab" data-page="general-chat"><span class="nav-icon">💬</span><span><b>Chat Geral</b><small>Motoristas ao vivo</small></span></button><button class="tab" data-page="ai-support"><span class="nav-icon">✦</span><span><b>Suporte IA</b><small>Abraão Gessé</small></span></button></nav>
 <section class="page active" id="calc"><div class="grid"><div class="card s8"><div class="resulthead" style="margin-bottom:4px"><h2 style="margin:0">Nova análise de rota</h2><span class="tag" id="selectedPlatformTag">Plataforma: Mercado Livre</span></div><p class="sub">Selecione a plataforma no topo e preencha os dados reais ou estimados.</p><div class="fields">
 <div class="field"><label for="km">Quilometragem total (km)</label><input id="km" type="number" min="0" step=".1" placeholder="digite à Km percorrida"></div>
 <div class="field"><label for="liters">Combustível consumido (litros)</label><input id="liters" type="number" min="0" step=".01" placeholder="quantidade de Litros abastecidos"><label class="toggle" style="margin:4px 0 0"><input id="useDefaultConsumption" type="checkbox"> Usar consumo padrão configurado (km/L)</label></div>
@@ -3238,7 +3294,49 @@ function activateTab(pageId,save=true){
  if(pageId==='general-chat'&&$('gcFeed')){$('gcFeed').scrollTop=$('gcFeed').scrollHeight}
 }
 
-document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>activateTab(b.dataset.page,true)));
+function openMainMenu(){
+ const menu=$('mainMenu'),backdrop=$('menuBackdrop'),trigger=$('menuTrigger');
+ if(!menu||!backdrop||!trigger)return;
+ menu.classList.add('open');
+ backdrop.classList.add('open');
+ trigger.classList.add('open');
+ trigger.setAttribute('aria-expanded','true');
+ trigger.setAttribute('aria-label','Fechar menu de páginas');
+ menu.setAttribute('aria-hidden','false');
+ backdrop.setAttribute('aria-hidden','false');
+ document.body.classList.add('menu-open');
+ const active=menu.querySelector('.tab.active');
+ if(active)active.focus({preventScroll:true});
+}
+
+function closeMainMenu(returnFocus=false){
+ const menu=$('mainMenu'),backdrop=$('menuBackdrop'),trigger=$('menuTrigger');
+ if(!menu||!backdrop||!trigger)return;
+ menu.classList.remove('open');
+ backdrop.classList.remove('open');
+ trigger.classList.remove('open');
+ trigger.setAttribute('aria-expanded','false');
+ trigger.setAttribute('aria-label','Abrir menu de páginas');
+ menu.setAttribute('aria-hidden','true');
+ backdrop.setAttribute('aria-hidden','true');
+ document.body.classList.remove('menu-open');
+ if(returnFocus)trigger.focus();
+}
+
+$('menuTrigger').addEventListener('click',()=>{
+ if($('mainMenu').classList.contains('open'))closeMainMenu();
+ else openMainMenu();
+});
+$('menuClose').addEventListener('click',()=>closeMainMenu(true));
+$('menuBackdrop').addEventListener('click',()=>closeMainMenu(true));
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&$('mainMenu').classList.contains('open'))closeMainMenu(true);
+});
+
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
+ activateTab(b.dataset.page,true);
+ closeMainMenu();
+}));
 ['km','liters','fuel','tolls','parking','other','gross','hours','bonus'].forEach(id=>$(id).addEventListener('input',renderCalc));
 ['includeGross','includeExtras','useDefaultConsumption','includeHours','includeBonus'].forEach(id=>$(id).addEventListener('change',renderCalc));
 $('fuel').value=settings.fuel;
