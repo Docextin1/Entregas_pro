@@ -222,6 +222,23 @@ body.gc-locked-viewport .gc-login-box{margin:auto}
 .toast.shopee-theme .toast-title{color:#c93314}
 .toast-desc{font-size:11.5px;font-weight:600;color:#4d4b35;line-height:1.35}
 .toast-bar{position:absolute;left:0;bottom:0;height:3.5px;width:100%;background:linear-gradient(90deg,#ffe600,#ee4d2d);transform-origin:left;animation:toastProgress 3.4s linear forwards}
+.account-status{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#f7f9fd;border:1.5px solid var(--line);border-radius:16px;padding:14px 16px}
+.account-status.local{background:#fff9df;border-color:#f2e7a9}
+.account-status.cloud{background:#edf8f1;border-color:#ccebd7}
+.account-status-main{display:flex;align-items:center;gap:11px;min-width:0}
+.account-status-icon{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:#eef1f8;color:var(--blue);font-size:20px;flex:none}
+.account-status.cloud .account-status-icon{background:#dff3e7;color:var(--green)}
+.account-status.local .account-status-icon{background:#fff1a8;color:#67591b}
+.account-status-text{min-width:0}
+.account-status-text strong{display:block;font-size:13px;color:var(--navy);overflow-wrap:anywhere}
+.account-status-text small{display:block;font-size:11px;color:var(--muted);margin-top:3px}
+.account-sync-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:99px;background:#e5f6eb;color:var(--green);font-size:10px;font-weight:900;white-space:nowrap}
+.account-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#f1f4fa;border:1px solid #e2e8f0;border-radius:12px;padding:5px;margin-bottom:14px}
+.account-tab{border:0;background:transparent;border-radius:9px;padding:9px 10px;font:inherit;font-size:12px;font-weight:850;color:#64748b;cursor:pointer}
+.account-tab.active{background:#fff;color:var(--navy);box-shadow:0 3px 10px rgba(23,37,84,.08)}
+.account-auth-form{max-width:520px}
+.account-error{min-height:18px;margin:10px 0 0;color:var(--red);font-size:12px;font-weight:750;line-height:1.35}
+.account-reset{border:0;background:transparent;color:var(--blue);font:inherit;font-size:12px;font-weight:850;padding:0;cursor:pointer}
 .toast.ml-theme .toast-bar{background:linear-gradient(90deg,#ffe600,#253b80)}
 .toast.shopee-theme .toast-bar{background:linear-gradient(90deg,#ff8a65,#ee4d2d)}
 @keyframes toastProgress{from{transform:scaleX(1)}to{transform:scaleX(0)}}
@@ -674,6 +691,7 @@ body.menu-open{overflow:hidden}
 <!-- Firebase App SDK & Realtime Database SDK (Compat) -->
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
 </head>
 <body>
 <header class="top">
@@ -737,7 +755,7 @@ body.menu-open{overflow:hidden}
     <path d="M194 470h68l22 18v40h-90z"/><circle cx="216" cy="530" r="11"/><circle cx="264" cy="530" r="11"/><path d="M238 488h24l13 18h-37"/>
    </g>
   </svg>
-  <button class="tab active" data-page="calc"><span class="nav-icon">⌁</span><span><b>Calculadora</b><small>Simular uma rota</small></span></button><button class="tab" data-page="settings"><span class="nav-icon">⚙</span><span><b>Configurações</b><small>Custos e veículo</small></span></button><button class="tab" data-page="history"><span class="nav-icon">◷</span><span><b>Histórico</b><small>Rotas registradas</small></span></button><button class="tab" data-page="management"><span class="nav-icon">💼</span><span><b>Gestão</b><small>Receber e Pagar</small></span></button><button class="tab" data-page="reports"><span class="nav-icon">▥</span><span><b>Relatórios</b><small>Visão financeira</small></span></button><button class="tab" data-page="general-chat"><span class="nav-icon">💬</span><span><b>Chat Geral</b><small>Motoristas ao vivo</small></span></button><button class="tab" data-page="ai-support"><span class="nav-icon">✦</span><span><b>Suporte IA</b><small>Abraão Gessé</small></span></button></nav>
+  <button class="tab active" data-page="calc"><span class="nav-icon">⌁</span><span><b>Calculadora</b><small>Simular uma rota</small></span></button><button class="tab" data-page="settings"><span class="nav-icon">⚙</span><span><b>Configurações</b><small>Custos e veículo</small></span></button><button class="tab" data-page="history"><span class="nav-icon">◷</span><span><b>Histórico</b><small>Rotas registradas</small></span></button><button class="tab" data-page="management"><span class="nav-icon">💼</span><span><b>Gestão</b><small>Receber e Pagar</small></span></button><button class="tab" data-page="reports"><span class="nav-icon">▥</span><span><b>Relatórios</b><small>Visão financeira</small></span></button><button class="tab" data-page="account"><span class="nav-icon">☁</span><span><b>Conta &amp; Nuvem</b><small>Sincronizar dados</small></span></button><button class="tab" data-page="general-chat"><span class="nav-icon">💬</span><span><b>Chat Geral</b><small>Motoristas ao vivo</small></span></button><button class="tab" data-page="ai-support"><span class="nav-icon">✦</span><span><b>Suporte IA</b><small>Abraão Gessé</small></span></button></nav>
 <section class="page active" id="calc"><div class="grid"><div class="card s8"><div class="resulthead" style="margin-bottom:4px"><h2 style="margin:0">Nova análise de rota</h2><span class="tag" id="selectedPlatformTag">Plataforma: Mercado Livre</span></div><p class="sub">Selecione a plataforma no topo e preencha os dados reais ou estimados.</p><div class="fields">
 <div class="field"><label for="km">Quilometragem total (km)</label><input id="km" type="number" min="0" step=".1" placeholder="digite à Km percorrida"></div>
 <div class="field"><label for="liters">Combustível consumido (litros)</label><input id="liters" type="number" min="0" step=".01" placeholder="quantidade de Litros abastecidos"><label class="toggle" style="margin:4px 0 0"><input id="useDefaultConsumption" type="checkbox"> Usar consumo padrão configurado (km/L)</label></div>
@@ -1309,6 +1327,52 @@ body.menu-open{overflow:hidden}
 </div>
 <div class="card s6"><h3>Meta diária</h3><div class="kpi"><small>Meta configurada</small><strong id="repGoal">R$ 80,00</strong></div><p class="hint">A meta considera o lucro líquido das rotas com pagamento bruto informado.</p></div><div class="card s6"><h3>Backup dos dados</h3><p class="sub">Exporte um arquivo JSON para guardar seus registros completos (incluindo todo o histórico diário e gestão) e importe-o para restaurar neste ou em outro navegador.</p><div class="actions"><button class="btn" id="backupBtn">Baixar backup completo</button><label class="btn light" for="restoreFile">Importar backup</label><input id="restoreFile" type="file" accept="application/json" hidden></div></div></div></section>
 
+<section class="page" id="account">
+ <div class="grid">
+  <div class="card s12">
+   <div class="resulthead"><div><h2>Conta &amp; Nuvem</h2><p class="sub">Acesse seu histórico e sua gestão financeira em qualquer dispositivo.</p></div></div>
+   <div class="account-status local" id="accountStatus">
+    <div class="account-status-main">
+     <div class="account-status-icon" id="accountStatusIcon">☁</div>
+     <div class="account-status-text">
+      <strong id="accountStatusTitle">Modo local</strong>
+      <small id="accountStatusDetail">Sem login, os dados ficam salvos apenas neste navegador/aparelho.</small>
+     </div>
+    </div>
+    <span class="account-sync-badge hidden" id="accountSyncBadge">● Sincronizado na Nuvem</span>
+   </div>
+  </div>
+  <div class="card s12" id="accountDisconnected">
+   <h3>Entrar ou criar uma conta</h3>
+   <p class="sub">Use seu e-mail e uma senha com pelo menos 6 caracteres.</p>
+   <div class="account-tabs" role="tablist" aria-label="Modo de autenticação">
+    <button type="button" class="account-tab active" data-auth-mode="login">Entrar</button>
+    <button type="button" class="account-tab" data-auth-mode="signup">Criar Conta</button>
+   </div>
+   <form class="account-auth-form" id="accountAuthForm">
+    <div class="fields">
+     <div class="field full"><label for="accountEmail">E-mail</label><input id="accountEmail" type="email" autocomplete="email" placeholder="seuemail@exemplo.com"></div>
+     <div class="field full"><label for="accountPassword">Senha</label><input id="accountPassword" type="password" autocomplete="current-password" minlength="6" placeholder="Mínimo de 6 caracteres"></div>
+    </div>
+    <div class="actions" style="justify-content:space-between">
+     <button type="submit" class="btn" id="accountAuthSubmit">Entrar</button>
+     <button type="button" class="account-reset" id="accountResetPassword">Esqueci minha senha</button>
+    </div>
+    <p class="account-error" id="accountAuthError" role="alert"></p>
+   </form>
+  </div>
+  <div class="card s12 hidden" id="accountConnected">
+   <h3>Sessão sincronizada</h3>
+   <p class="sub" id="accountUserEmail"></p>
+   <p class="hint" id="accountLastSync">Última sincronização: aguardando dados.</p>
+   <div class="actions">
+    <button type="button" class="btn green" id="accountSyncNow">Sincronizar Agora (Enviar dados locais para nuvem)</button>
+    <button type="button" class="btn red" id="accountSignOut">Sair da Conta</button>
+   </div>
+  </div>
+ </div>
+</section>
+
 <section class="page" id="general-chat">
 <div class="card">
 <div class="resulthead gc-card-header" style="margin-bottom:4px;flex:none">
@@ -1506,6 +1570,10 @@ let manualReceivables=Array.isArray(readJSON('afe_manual_receivables',[]))?readJ
 let payables=Array.isArray(readJSON('afe_payables',[]))?readJSON('afe_payables',[]):[];
 let savedExpenseTypes=Array.isArray(readJSON('afe_expense_types',[]))?readJSON('afe_expense_types',[]):[];
 let activeMgmtSubtab='receivable';
+let currentUser=null;
+let cloudUserRef=null;
+let cloudUserListener=null;
+let isSyncingFromCloud=false;
 
 function manualReceivedTotal(){
  return round2(manualReceivables.filter(r=>r.status==='received').reduce((sum,r)=>sum+Number(r.amount||0),0));
@@ -1796,6 +1864,16 @@ function persist(){
   localStorage.setItem('afe_manual_receivables',JSON.stringify(manualReceivables));
   localStorage.setItem('afe_payables',JSON.stringify(payables));
   localStorage.setItem('afe_expense_types',JSON.stringify(savedExpenseTypes));
+  if(db&&currentUser&&!isSyncingFromCloud){
+   cloudUserRef.set(buildCloudPayload()).then(()=>{
+    const now=Date.now();
+    try{localStorage.setItem('afe_last_cloud_sync',String(now))}catch(e){}
+    updateAccountUI();
+   }).catch(err=>{
+    console.warn('Falha ao sincronizar dados na nuvem:',err);
+    showToast('Sincronização Não Concluída','Os dados continuam seguros localmente neste aparelho.','both');
+   });
+  }
  }catch(e){
   showToast('Falha no Armazenamento','Não foi possível gravar os registros localmente no navegador.','both');
   throw e;
@@ -3850,6 +3928,281 @@ try{
  console.warn('Aviso ao inicializar Firebase:',fbInitErr);
 }
 
+function normalizeArrayValue(value){
+ if(Array.isArray(value))return value;
+ if(value&&typeof value==='object')return Object.values(value);
+ return [];
+}
+
+function buildCloudPayload(){
+ return {
+  settings:{...settings},
+  routes:[...routes],
+  management:{
+   confirmedReceivableIds:[...confirmedReceivableIds],
+   manualReceivables:[...manualReceivables],
+   payables:[...payables],
+   savedExpenseTypes:[...savedExpenseTypes]
+  },
+  updatedAt:firebase.database.ServerValue.TIMESTAMP
+ };
+}
+
+function saveLocalDataOnly(){
+ localStorage.setItem('afe_settings',JSON.stringify(settings));
+ localStorage.setItem('afe_routes',JSON.stringify(routes));
+ localStorage.setItem('afe_confirmed_receivables',JSON.stringify([...confirmedReceivableIds]));
+ localStorage.setItem('afe_manual_receivables',JSON.stringify(manualReceivables));
+ localStorage.setItem('afe_payables',JSON.stringify(payables));
+ localStorage.setItem('afe_expense_types',JSON.stringify(savedExpenseTypes));
+}
+
+function mergeById(primary,secondary){
+ const result=[];
+ const seen=new Set();
+ [normalizeArrayValue(primary),normalizeArrayValue(secondary)].forEach(items=>{
+  items.forEach(item=>{
+   if(!item)return;
+   const id=item&&item.id!==undefined&&item.id!==null?String(item.id):null;
+   if(id){
+    if(seen.has(id))return;
+    seen.add(id);
+   }
+   result.push(item);
+  });
+ });
+ return result;
+}
+
+function mergeExpenseTypes(primary,secondary){
+ const result=[];
+ const seen=new Set();
+ normalizeArrayValue(primary).concat(normalizeArrayValue(secondary)).forEach(item=>{
+  const value=typeof item==='string'?item.trim():'';
+  const key=value.toLowerCase();
+  if(value&&!seen.has(key)){seen.add(key);result.push(value);}
+ });
+ return result;
+}
+
+function applyCloudData(data){
+ if(!data||typeof data!=='object')return;
+ isSyncingFromCloud=true;
+ if(data.settings&&typeof data.settings==='object'){
+  settings={...DEFAULT_SETTINGS,...data.settings};
+  if(settings.vehicleName==='Fiat Uno Vivace 1.0 2012/2013')settings.vehicleName='';
+ }
+ routes=normalizeArrayValue(data.routes);
+
+ if(data.management&&typeof data.management==='object'){
+  const mgmt=data.management;
+  confirmedReceivableIds=new Set(normalizeArrayValue(mgmt.confirmedReceivableIds).map(String));
+  manualReceivables=normalizeArrayValue(mgmt.manualReceivables);
+  payables=normalizeArrayValue(mgmt.payables);
+  savedExpenseTypes=mergeExpenseTypes(mgmt.savedExpenseTypes,[]);
+ }
+ try{saveLocalDataOnly();}catch(e){console.warn('Falha ao gravar dados recebidos da nuvem:',e);}
+ if(data.updatedAt){try{localStorage.setItem('afe_last_cloud_sync',String(data.updatedAt))}catch(e){}
+ }
+ renderAll();
+ isSyncingFromCloud=false;
+ updateAccountUI();
+}
+
+function formatLastSync(value){
+ const numeric=Number(value||0);
+ if(!numeric)return 'Última sincronização: aguardando dados.';
+ return 'Última sincronização: '+new Date(numeric).toLocaleString('pt-BR');
+}
+
+function updateAccountUI(){
+ const disconnected=$('accountDisconnected');
+ const connected=$('accountConnected');
+ const status=$('accountStatus');
+ const icon=$('accountStatusIcon');
+ const title=$('accountStatusTitle');
+ const detail=$('accountStatusDetail');
+ const badge=$('accountSyncBadge');
+ if(!disconnected||!connected||!status)return;
+ if(currentUser){
+  disconnected.classList.add('hidden');
+  connected.classList.remove('hidden');
+  status.className='account-status cloud';
+  icon.textContent='☁';
+  title.textContent='Conta conectada';
+  detail.textContent=currentUser.email||'Usuário autenticado';
+  badge.classList.remove('hidden');
+  $('accountUserEmail').textContent=currentUser.email||'Usuário autenticado';
+  let last=0;
+  try{last=Number(localStorage.getItem('afe_last_cloud_sync')||0)}catch(e){}
+  $('accountLastSync').textContent=formatLastSync(last);
+ }else{
+  disconnected.classList.remove('hidden');
+  connected.classList.add('hidden');
+  status.className='account-status local';
+  icon.textContent='◉';
+  title.textContent='Modo local';
+  detail.textContent='Sem login, os dados ficam salvos apenas neste navegador/aparelho.';
+  badge.classList.add('hidden');
+ }
+}
+
+function authErrorMessage(error){
+ const code=error&&error.code?error.code:'';
+ const messages={
+  'auth/wrong-password':'E-mail ou senha incorretos.',
+  'auth/invalid-credential':'E-mail ou senha incorretos.',
+  'auth/email-already-in-use':'Este e-mail já está cadastrado.',
+  'auth/user-not-found':'Não encontramos uma conta com este e-mail.',
+  'auth/invalid-email':'Informe um e-mail válido.',
+  'auth/weak-password':'A senha deve ter pelo menos 6 caracteres.',
+  'auth/too-many-requests':'Muitas tentativas. Aguarde alguns minutos e tente novamente.',
+  'auth/network-request-failed':'Falha de rede. Verifique sua conexão.',
+  'auth/requires-recent-login':'Entre novamente antes de realizar esta ação.'
+ };
+ return messages[code]||'Não foi possível concluir a operação. Tente novamente.';
+}
+
+let accountAuthMode='login';
+document.querySelectorAll('[data-auth-mode]').forEach(btn=>{
+ btn.addEventListener('click',()=>{
+  accountAuthMode=btn.dataset.authMode;
+  document.querySelectorAll('[data-auth-mode]').forEach(x=>x.classList.toggle('active',x===btn));
+  $('accountAuthSubmit').textContent=accountAuthMode==='login'?'Entrar':'Criar Conta';
+  $('accountPassword').autocomplete=accountAuthMode==='login'?'current-password':'new-password';
+  $('accountAuthError').textContent='';
+ });
+});
+
+$('accountAuthForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const email=$('accountEmail').value.trim();
+ const password=$('accountPassword').value;
+ const errorEl=$('accountAuthError');
+ errorEl.textContent='';
+ if(!email){errorEl.textContent='Informe seu e-mail.';return;}
+ if(!password||password.length<6){errorEl.textContent='A senha deve ter pelo menos 6 caracteres.';return;}
+ if(!firebase.auth){errorEl.textContent='A autenticação do Firebase não está disponível.';return;}
+ try{
+  if(accountAuthMode==='signup')await firebase.auth().createUserWithEmailAndPassword(email,password);
+  else await firebase.auth().signInWithEmailAndPassword(email,password);
+  showToast('Conta Conectada','Autenticação concluída. Seus dados serão sincronizados.','both');
+ }catch(error){
+  errorEl.textContent=authErrorMessage(error);
+ }
+});
+
+$('accountResetPassword').addEventListener('click',async()=>{
+ const email=$('accountEmail').value.trim();
+ const errorEl=$('accountAuthError');
+ errorEl.textContent='';
+ if(!email){errorEl.textContent='Informe seu e-mail para redefinir a senha.';return;}
+ try{
+  await firebase.auth().sendPasswordResetEmail(email);
+  showToast('E-mail de Recuperação Enviado','Verifique sua caixa de entrada para redefinir a senha.','both');
+ }catch(error){errorEl.textContent=authErrorMessage(error);}
+});
+
+$('accountSyncNow').addEventListener('click',()=>{
+ if(!currentUser||!cloudUserRef)return;
+ cloudUserRef.set(buildCloudPayload()).then(()=>{
+  const now=Date.now();
+  try{localStorage.setItem('afe_last_cloud_sync',String(now))}catch(e){}
+  updateAccountUI();
+  showToast('Dados Sincronizados','Os dados locais foram enviados para a nuvem.','both');
+ }).catch(error=>{
+  showToast('Falha na Sincronização',authErrorMessage(error),'both');
+ });
+});
+
+$('accountSignOut').addEventListener('click',async()=>{
+ try{
+  await firebase.auth().signOut();
+  showToast('Conta Desconectada','Você saiu da conta. Os dados locais foram mantidos neste aparelho.','both');
+ }catch(error){showToast('Falha ao Sair',authErrorMessage(error),'both');}
+});
+
+if(typeof firebase!=='undefined'&&firebase.auth){
+ firebase.auth().onAuthStateChanged(async user=>{
+  if(cloudUserListener&&cloudUserRef){
+   cloudUserRef.off('value',cloudUserListener);
+   cloudUserListener=null;
+  }
+
+  currentUser=user||null;
+  if(!user){
+   cloudUserRef=null;
+   updateAccountUI();
+   return;
+  }
+
+  if(!db){
+   updateAccountUI();
+   showToast('Sincronização Indisponível','O Firebase Realtime Database não pôde ser iniciado.','both');
+   return;
+  }
+
+  cloudUserRef=db.ref('envios_pro_users/'+user.uid);
+  updateAccountUI();
+
+  const localSnapshot={
+   settings:{...settings},
+   routes:[...routes],
+   management:{
+    confirmedReceivableIds:[...confirmedReceivableIds],
+    manualReceivables:[...manualReceivables],
+    payables:[...payables],
+    savedExpenseTypes:[...savedExpenseTypes]
+   }
+  };
+
+  try{
+   const snap=await cloudUserRef.once('value');
+   const cloud=snap.val();
+   if(cloud&&typeof cloud==='object'){
+    const cloudRoutes=normalizeArrayValue(cloud.routes);
+    routes=mergeById(cloudRoutes,localSnapshot.routes);
+
+    if(cloud.settings&&typeof cloud.settings==='object'){
+     settings={...DEFAULT_SETTINGS,...cloud.settings};
+     if(settings.vehicleName==='Fiat Uno Vivace 1.0 2012/2013')settings.vehicleName='';
+    }
+
+    const cloudMgmt=cloud.management&&typeof cloud.management==='object'?cloud.management:{};
+    const cloudConfirmed=normalizeArrayValue(cloudMgmt.confirmedReceivableIds).map(String);
+    const localConfirmed=localSnapshot.management.confirmedReceivableIds.map(String);
+    confirmedReceivableIds=new Set(cloudConfirmed.concat(localConfirmed.filter(id=>!cloudConfirmed.includes(id))));
+    manualReceivables=mergeById(cloudMgmt.manualReceivables,localSnapshot.management.manualReceivables);
+    payables=mergeById(cloudMgmt.payables,localSnapshot.management.payables);
+    savedExpenseTypes=mergeExpenseTypes(cloudMgmt.savedExpenseTypes,localSnapshot.management.savedExpenseTypes);
+
+    saveLocalDataOnly();
+    renderAll();
+    await cloudUserRef.set(buildCloudPayload());
+   }else{
+    await cloudUserRef.set(buildCloudPayload());
+   }
+   const now=Date.now();
+   try{localStorage.setItem('afe_last_cloud_sync',String(now))}catch(e){}
+   updateAccountUI();
+  }catch(error){
+   console.warn('Falha ao carregar dados da nuvem:',error);
+   showToast('Falha na Sincronização','Os dados locais continuam disponíveis neste aparelho.','both');
+  }
+
+  cloudUserListener=snapshot=>{
+   if(!currentUser)return;
+   const cloud=snapshot.val();
+   if(cloud&&typeof cloud==='object'){
+    applyCloudData(cloud);
+   }
+  };
+  cloudUserRef.on('value',cloudUserListener);
+ });
+}else{
+ updateAccountUI();
+}
+
 const ADMIN_COMMANDS=['/admin544111','544111'];
 const gcLoginView=$('gcLoginView'),gcRoomView=$('gcRoomView'),gcJoinForm=$('gcJoinForm');
 const gcNameInput=$('gcNameInput'),gcPlatSelect=$('gcPlatSelect'),gcCurrentUserBadge=$('gcCurrentUserBadge');
@@ -4789,6 +5142,7 @@ window.addEventListener('beforeunload',()=>{
 });
 
 renderGcUI();
+updateAccountUI();
 const savedActiveTab=(()=>{try{return localStorage.getItem('afe_active_tab')}catch{return null}})();
 if(savedActiveTab&&$(savedActiveTab)){activateTab(savedActiveTab,false)}else{renderAll()}
 </script>
