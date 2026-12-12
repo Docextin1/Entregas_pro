@@ -75,6 +75,9 @@
 .mgmt-chk{width:18px;height:18px;accent-color:var(--blue);cursor:pointer;margin:0;vertical-align:middle}
 tr.row-confirmed{background:#f3fbf6}
 tr.row-selected{background:#eef4ff}
+.payable-row-due-soon{background:#fff8dc!important}
+.payable-row-overdue{background:#fee2e2!important}
+tr.row-pending-receivable{background:#fee2e2!important}
 .status-pill{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:99px;font-size:10.5px;font-weight:850;letter-spacing:.02em}
 .status-pill.paid{background:#dcfce7;color:#15803d;border:1px solid #bbf7d0}
 .status-pill.pending{background:#fef3c7;color:#b45309;border:1px solid #fde68a}
@@ -2112,6 +2115,16 @@ function renderCashRegister(){
  }
 }
 
+function setPayFilterMonthDefaults(){
+  const now=new Date();
+  const first=new Date(now.getFullYear(),now.getMonth(),1);
+  const last=new Date(now.getFullYear(),now.getMonth()+1,0);
+  const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const start=$('payFilterStart'),end=$('payFilterEnd');
+  if(start)start.value=iso(first);
+  if(end)end.value=iso(last);
+}
+
 function setMgmtSubtab(subtabId){
  activeMgmtSubtab=subtabId;
  document.querySelectorAll('.mgmt-subtab').forEach(btn=>{
@@ -2119,6 +2132,10 @@ function setMgmtSubtab(subtabId){
  });
  $('mgmt-receivable').classList.toggle('active',subtabId==='receivable');
  $('mgmt-payable').classList.toggle('active',subtabId==='payable');
+ if(subtabId==='payable'){
+  setPayFilterMonthDefaults();
+  renderPayables();
+ }
  const managementCard=document.querySelector('#management > .card');
  if(managementCard)managementCard.classList.toggle('payable-active',subtabId==='payable');
  const tag=$('mgmtActiveTag');
@@ -2239,7 +2256,10 @@ function renderReceivables(){
 
   const tr=document.createElement('tr');
   if(isConfirmed)tr.classList.add('row-confirmed');
-  else if(isSelected)tr.classList.add('row-selected');
+  else{
+   tr.classList.add('row-pending-receivable');
+   if(isSelected)tr.classList.add('row-selected');
+  }
 
   // Checkbox individual
   const tdChk=document.createElement('td');
@@ -2540,6 +2560,7 @@ $('btnConfirmSelectedReceivables').addEventListener('click',()=>{
 
 // --- 2. CONTAS A PAGAR ---
 $('payDate').value=today();
+setPayFilterMonthDefaults();
 
 function addMonthsToIsoDate(isoDate,monthsToAdd){
  const parts=String(isoDate||today()).split('-').map(Number);
@@ -2773,7 +2794,28 @@ function renderPayables(){
  sorted.forEach(p=>{
   const isPaid=p.status==='paid';
   const tr=document.createElement('tr');
-  if(isPaid)tr.classList.add('row-confirmed');
+  if(isPaid){
+   tr.classList.add('row-confirmed');
+   tr.style.background='#f3fbf6';
+  }
+  else{
+   const dueDate=String(p.date||'');
+   if(dueDate){
+    const currentDate=today();
+    if(dueDate<=currentDate){
+     tr.classList.add('payable-row-overdue');
+     tr.style.background='#fee2e2';
+    }else{
+     const due=new Date(dueDate+'T00:00:00');
+     const now=new Date(currentDate+'T00:00:00');
+     const diffDays=Math.round((due-now)/86400000);
+     if(diffDays>=1&&diffDays<=5){
+      tr.classList.add('payable-row-due-soon');
+      tr.style.background='#fff8dc';
+     }
+    }
+   }
+  }
 
   const tdDate=document.createElement('td');
   tdDate.textContent=formatBrDate(p.date);
@@ -2906,8 +2948,7 @@ function renderPayables(){
  if(el)el.addEventListener('change',renderPayables);
 });
 $('payClearFiltersBtn').addEventListener('click',()=>{
- $('payFilterStart').value='';
- $('payFilterEnd').value='';
+ setPayFilterMonthDefaults();
  $('payFilterStatus').value='all';
  renderPayables();
 });
