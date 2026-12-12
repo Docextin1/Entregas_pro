@@ -242,6 +242,7 @@ body.gc-locked-viewport .gc-login-box{margin:auto}
 .account-auth-form{max-width:520px}
 .account-error{min-height:18px;margin:10px 0 0;color:var(--red);font-size:12px;font-weight:750;line-height:1.35}
 .account-reset{border:0;background:transparent;color:var(--blue);font:inherit;font-size:12px;font-weight:850;padding:0;cursor:pointer}
+#calc > .grid > .card.s8{background:#fff9dc;border-color:#f2e7a9}
 .toast.ml-theme .toast-bar{background:linear-gradient(90deg,#ffe600,#253b80)}
 .toast.shopee-theme .toast-bar{background:linear-gradient(90deg,#ff8a65,#ee4d2d)}
 @keyframes toastProgress{from{transform:scaleX(1)}to{transform:scaleX(0)}}
@@ -396,6 +397,35 @@ body.gc-locked-viewport .gc-login-box{margin:auto}
 
 @media(max-width:760px){.brand{align-items:flex-start;flex-direction:column}.marketplaces{width:100%}.s8,.s6,.s4,.s3{grid-column:span 12}.pf-4,.pf-3,.pf-2,.pf-6{grid-column:span 12}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.history-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.platform-compare{grid-template-columns:1fr}.card{padding:16px}.date-filter-bar{align-items:stretch}.date-filter-inputs{width:100%}.date-filter-field{flex:1;min-width:130px}.edit-preview-bar{grid-template-columns:repeat(2,minmax(0,1fr))}.cash-breakdown{width:100%}.cash-stat-chip{flex:1}}@media(max-width:430px){.wrap{padding-left:12px;padding-right:12px}.top{padding:16px 14px 20px}.brand-left{gap:12px}.brand-emblem{width:54px;height:54px;border-radius:15px}.market-logo{flex:1;justify-content:center;padding:8px 7px;font-size:11px}.market-logo svg,.market-logo img{width:30px;height:30px}.tab{padding:8px 11px;gap:8px}.nav-icon{width:30px;height:30px;font-size:15px}.tab b{font-size:12px}.tab small{font-size:9px}.fields{grid-template-columns:1fr}.field.full{grid-column:auto}.kpi strong{font-size:18px}.developer-top{display:block;margin:2px 0 0}body.gc-locked-viewport .wrap{padding:6px 6px 8px}body.gc-locked-viewport #general-chat > .card{padding:8px 9px}.edit-preview-bar{grid-template-columns:1fr}.mgmt-subtab{font-size:12px;padding:9px 6px}}
 
+/* Ajustes móveis do seletor e comparativo das plataformas */
+@media(max-width:760px){
+ .marketplaces{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .market-logo{width:100%;min-width:0;justify-content:flex-start;padding:8px 9px}
+ .market-logo span{min-width:0;white-space:normal;line-height:1.15}
+ .install-app-btn{grid-column:1/-1;width:100%}
+ #reports .resulthead{align-items:flex-start}
+ #reports .resulthead>div{min-width:0}
+ #reports .resulthead h3{line-height:1.25}
+ .platform-compare{grid-template-columns:1fr}
+ .plat-box{padding:12px}
+ .plat-box-head{align-items:flex-start}
+ .plat-box-title{min-width:0;line-height:1.15}
+ .plat-box-title span{min-width:0}
+ .plat-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .plat-metric{min-width:0;padding:8px 9px}
+ .plat-metric strong{font-size:14px;overflow-wrap:anywhere}
+}
+@media(max-width:430px){
+ .market-logo{font-size:10px;padding:7px}
+ .market-logo svg,.market-logo img{width:26px;height:26px}
+ .plat-box-head{gap:6px}
+ .plat-box-title{font-size:13px;gap:7px}
+ .plat-box-title img{width:24px;height:24px}
+ .plat-metrics{gap:6px}
+ .plat-metric small{font-size:9px;line-height:1.15}
+ .plat-metric strong{font-size:13px}
+}
+
 /* Gestão Financeira responsiva em desktop, tablet e celular */
 @media(max-width:760px){
  #management>.card{padding:12px}
@@ -416,6 +446,14 @@ body.gc-locked-viewport .gc-login-box{margin:auto}
  .payable-form-box .btn{min-height:42px}
  .payable-form-box #payableForm .actions{margin-top:10px}
  .expense-type-dropdown{max-height:180px}
+ #management .date-filter-inputs{width:100%;display:grid;grid-template-columns:1fr 1fr;align-items:end}
+ #management .date-filter-field{min-width:0}
+ #management .date-filter-field input,#management .date-filter-field select{width:100%;max-width:100%}
+ #management #recClearFiltersBtn,#management #payClearFiltersBtn{width:100%;min-height:38px;grid-column:1/-1}
+ #management #receivablesSummary,#management #payablesSummary{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #management #receivablesSummary .history-summary-item,#management #payablesSummary .history-summary-item{min-width:0}
+ #management #receivablesSummary .history-summary-item strong,#management #payablesSummary .history-summary-item strong{font-size:14px;overflow-wrap:anywhere}
+ #management [style*="overflow-x:auto"]{border-radius:10px;-webkit-overflow-scrolling:touch}
 }
 
 @media(max-width:430px){
@@ -441,7 +479,8 @@ body.gc-locked-viewport .gc-login-box{margin:auto}
  .date-filter-bar{padding:9px 10px}
  .date-filter-field{min-width:0}
  .date-filter-field input[type=date],.date-filter-field select{width:100%;max-width:100%}
- #payablesSummary{grid-template-columns:1fr}
+ #management .date-filter-inputs{grid-template-columns:1fr}
+ #management #receivablesSummary,#management #payablesSummary{grid-template-columns:1fr}
 }
 
 /* Navegação lateral principal */
@@ -1111,6 +1150,10 @@ body.menu-open{overflow:hidden}
      <span>Total de Despesas Pagas</span>
      <strong id="payTotalPaid">R$ 0,00</strong>
     </div>
+     <div class="history-summary-item debit-box">
+      <span>Despesas do Mês (Em Aberto)</span>
+      <strong id="payMonthOpen">R$ 0,00</strong>
+     </div>
    </div>
   </div>
  </div>
@@ -2127,6 +2170,7 @@ function setPayFilterMonthDefaults(){
 
 function setMgmtSubtab(subtabId){
  activeMgmtSubtab=subtabId;
+ try{localStorage.setItem('afe_management_subtab',subtabId)}catch(e){}
  document.querySelectorAll('.mgmt-subtab').forEach(btn=>{
   btn.classList.toggle('active',btn.dataset.subtab===subtabId);
  });
@@ -2773,12 +2817,15 @@ function renderPayables(){
  let totalFiltered=0;
  let totalDebitGlobal=0;
  let totalPaidGlobal=0;
+ let totalMonthOpen=0;
+ const currentMonth=today().slice(0,7);
 
  // Totais globais de despesas pagas e a serem pagas (em débito)
  payables.forEach(p=>{
   const val=Number(p.amount||0);
   if(p.status==='paid')totalPaidGlobal+=val;
   else totalDebitGlobal+=val;
+  if(p.status==='debit'&&String(p.date||'').startsWith(currentMonth))totalMonthOpen+=val;
  });
 
  // Soma referente ao filtro selecionado
@@ -2940,6 +2987,7 @@ function renderPayables(){
  $('payTotalFiltered').textContent=money(totalFiltered);
  $('payTotalDebit').textContent=money(totalDebitGlobal);
  $('payTotalPaid').textContent=money(totalPaidGlobal);
+ $('payMonthOpen').textContent=money(totalMonthOpen);
  renderCashRegister();
 }
 
@@ -5184,6 +5232,8 @@ window.addEventListener('beforeunload',()=>{
 
 renderGcUI();
 updateAccountUI();
+const savedMgmtSubtab=(()=>{try{return localStorage.getItem('afe_management_subtab')}catch{return null}})();
+setMgmtSubtab(savedMgmtSubtab==='payable'||savedMgmtSubtab==='receivable'?savedMgmtSubtab:'receivable');
 const savedActiveTab=(()=>{try{return localStorage.getItem('afe_active_tab')}catch{return null}})();
 if(savedActiveTab&&$(savedActiveTab)){activateTab(savedActiveTab,false)}else{renderAll()}
 </script>
